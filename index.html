@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>옷 입체 스튜디오</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="옷 입체">
+<meta name="theme-color" content="#16130f">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#16130f;--sub:#625b52;--line:#dcd6ce;--soft:#f1ede7;--stage:#cfc9c2;--red:#d3122a;--on:#fff}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fff,#191714);--ink:light-dark(#16130f,#f5f1ea);--sub:light-dark(#625b52,#b3aaa0);--line:light-dark(#dcd6ce,#3a352f);--soft:light-dark(#f1ede7,#27231f);--stage:#cfc9c2;--red:light-dark(#d3122a,#ff4a58);--on:light-dark(#fff,#1a0507)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:#16130f;color:#f7f3ec;display:flex;align-items:center;gap:12px;padding:8px 16px}
+h1{font-size:18px;line-height:1.2;margin:0;font-weight:700;flex:1;white-space:nowrap}
+header button{background:none;border:1px solid #5a5148;border-radius:8px;min-height:36px;padding:0 12px;font-size:14px;white-space:nowrap}
+main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+#stage{position:relative;background:var(--stage);overflow:hidden;color:#16130f}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#rec canvas,#gl.fit{object-fit:contain}
+.tag{position:absolute;left:12px;bottom:12px;font-size:13px;background:#ffffffd9;padding:4px 10px;border-radius:6px;pointer-events:none;max-width:60%}
+.side{position:absolute;right:10px;top:10px;bottom:10px;display:grid;gap:8px;grid-template-rows:repeat(auto-fill,40px);grid-auto-flow:column;direction:rtl;pointer-events:none}.side button{pointer-events:auto}
+.side button{width:52px;height:44px;border:0;border-radius:8px;background:#ffffffd9;font-size:13px;padding:0;color:#16130f}
+.side button[aria-pressed=true]{background:#16130f;color:#fff}
+#slots{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+#slots label{position:relative;border:2px dashed #6d655b;border-radius:10px;display:grid;place-content:center;text-align:center;cursor:pointer;overflow:hidden;background:#dcd7d0;font-weight:600;padding:8px}
+#slots label.has{border:0;background:#bdb6ad}#slots canvas{object-fit:contain;touch-action:auto}
+#slots label span{position:relative}#slots label.has span{position:absolute;left:8px;bottom:8px;background:#16130f;color:#fff;border-radius:6px;font-size:13px;padding:4px 10px}
+#slots small{display:block;font-weight:400;font-size:13px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:has(input[type=file]:focus-visible){outline:3px solid var(--red)}
+.side button{height:40px}#pins button{position:absolute;left:0;top:0;width:44px;height:44px;border:0;background:none;padding:0;font-size:0;color:transparent}#pins button::after{content:attr(data-n)}
+#pins button::before{content:"";position:absolute;inset:13px;border-radius:50%;background:#d3122a;border:3px solid #fff;box-shadow:0 1px 5px #0007}
+#card{position:absolute;left:10px;right:72px;bottom:10px;background:#fffffff2;border-radius:10px;padding:8px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:start;z-index:3;max-width:420px}#card>div:nth-child(2){padding-right:44px}#card p{margin:2px 0 0;font-size:14px}
+#stage #cardM canvas,#cardM video{position:static;width:112px;height:112px;object-fit:cover;border-radius:6px;display:block;background:#16130f}#cardX{position:absolute;right:4px;top:4px;min-height:40px;border:0;background:none;font-size:14px;color:#16130f;padding:0 8px}
+#busy{position:absolute;inset:0;background:#16130fcc;color:#fff;display:grid;place-content:center;text-align:center;gap:12px;padding:20px;z-index:5}
+#busy progress{width:200px;accent-color:#ff4a58}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#16130f;color:#fff;border-radius:8px;padding:9px 14px;font-size:14px;width:max-content;max-width:88%;z-index:6}
+</style>
+<header><h1>옷 입체 스튜디오</h1><button id="closet">옷장</button><button id="info">안내</button></header>
+<main>
+<section id="stage" aria-label="작업 화면">
+  <canvas id="gl"></canvas>
+  <canvas id="ed" hidden></canvas>
+  <canvas id="dt" hidden></canvas>
+  <div id="pins"></div>
+  <div id="card" hidden><div id="cardM"></div><div><strong id="cardN"></strong><p id="cardT"></p></div><button id="cardX">닫기</button></div>
+  <div id="slots" hidden>
+    <label id="slF"><input type="file" id="inF" accept="image/*"><span>앞면 사진<small>눌러서 촬영·선택</small></span></label>
+    <label id="slB"><input type="file" id="inB" accept="image/*"><span>뒷면 사진<small>눌러서 촬영·선택</small></span></label>
+  </div>
+  <p class="tag" id="tag" style="margin:0" role="status"></p>
+  <div class="side" id="side3"><button id="spin" aria-pressed="false">회전</button><button id="tour">디테일</button><button data-z="full">전신</button><button data-z="near">근접</button><button data-z="front">정면</button><button data-z="back">뒷면</button></div>
+  <div id="busy" hidden><strong id="busyT"></strong><progress id="busyP" max="1"></progress></div>
+  <div id="toast" role="alert" hidden></div>
+</section>
+
+<style>
+#panel{background:var(--bg);border-top:1px solid var(--line);overflow-y:auto;height:min(43vh,372px);padding:12px 16px 18px;overscroll-behavior:contain}
+.pane{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
+.pick button,.btn{flex:none;min-height:44px;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:0 14px;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.pick button[aria-pressed=true],.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--red);color:var(--on);border:0;font-weight:700;width:100%;min-height:50px;font-size:16px}
+.half{flex:1 1 130px}.caps{display:grid;gap:8px}.cap{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr 1fr;gap:8px;align-items:center}.cap b{font-size:15px;line-height:1.25}.cap small{display:block;font-weight:400;color:var(--red);font-size:13px}.btn:disabled{opacity:.45}
+h2{font-size:15px;margin:0 0 7px;font-weight:700}.pane p{margin:0;font-size:14px;color:var(--sub)}
+.num{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.num label{font-size:14px;color:var(--sub);display:grid;gap:4px}
+.num input{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;width:100%}
+.sl{display:grid;grid-template-columns:6.2em 1fr 3.4em;align-items:center;gap:10px;font-size:15px;min-height:40px}.sl input{width:100%;accent-color:var(--red);height:32px;margin:0}.sl output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+#sub{position:sticky;top:-12px;background:var(--bg);margin:-12px -16px 0;padding:10px 16px 8px;z-index:2}
+#film{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:2px 16px}#film button{flex:none;border:3px solid transparent;border-radius:8px;padding:0;background:none;position:relative}#film img{height:92px;display:block;border-radius:5px}#film b{position:absolute;left:4px;top:4px;background:var(--red);color:var(--on);font-size:13px;border-radius:4px;padding:1px 6px}#film .on{border-color:var(--red)}
+#fit{font-weight:700;color:var(--ink)!important;font-size:15px!important}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);flex:none;padding:0}.sw[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:8px;padding:3px;background:none}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:#16130f;color:#cfc6ba}
+nav button{background:none;border:0;min-height:52px;font-size:15px;border-top:3px solid transparent}nav button[aria-current=true]{color:#fff;border-color:#ff4a58;font-weight:700}
+@media(min-width:760px){main{grid-template:minmax(0,1fr)/minmax(0,1fr) 360px}#panel{height:auto;border-top:0;border-left:1px solid var(--line)}}
+@media(min-width:760px){.pick{flex-wrap:wrap;overflow:visible}}
+</style>
+<section id="panel" aria-label="설정">
+  <div class="pane" id="p1" hidden>
+    <div><h2>옷 종류</h2><div class="pick" id="types"></div></div>
+    <div class="caps"><div class="cap"><b>앞면 사진</b><label class="btn"><input type="file" id="inFc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inFa" accept="image/*">첨부하기</label></div><div class="cap"><b>뒷면 사진</b><label class="btn"><input type="file" id="inBc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inBa" accept="image/*">첨부하기</label></div><div class="cap"><b>왼쪽 옆선 <small id="stL"></small></b><label class="btn"><input type="file" id="inLc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inLa" accept="image/*">첨부하기</label></div><div class="cap"><b>오른쪽 옆선 <small id="stR"></small></b><label class="btn"><input type="file" id="inRc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inRa" accept="image/*">첨부하기</label></div><div class="cap"><b>360° 영상</b><label class="btn"><input type="file" id="inVc" accept="video/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inV" accept="video/*">첨부하기</label></div></div>
+    <div id="vid" hidden><h2>네 방향 장면 고르기</h2><div class="row" style="margin-bottom:8px"><button class="btn half" id="pkF" aria-pressed="true">앞면 지정</button><button class="btn half" id="pkB" aria-pressed="false">뒷면 지정</button><button class="btn half" id="pkL" aria-pressed="false">왼쪽 옆 지정</button><button class="btn half" id="pkR" aria-pressed="false">오른쪽 옆 지정</button></div><div id="film"></div></div>
+    <button class="btn go" id="toFix">외곽 보정으로</button>
+    <div><h2>예시 옷으로 보기</h2><div class="pick" id="demos"></div></div>
+    <p>옷과 색이 다른 단색 배경에서 소매를 몸판과 떨어뜨리고, 렌즈를 옷 가운데 높이에 맞춰 정면으로 찍으세요. 3배 렌즈가 왜곡이 적습니다. 옆선은 소매를 들어 올리고 옆 솔기가 가운데 오게 펴서 찍습니다. 왼쪽과 오른쪽은 정면 사진에서 보이는 방향입니다. 360° 영상은 카메라를 고정하고 옷을 정면부터 천천히 한 바퀴 돌리며, 네 방향에서 잠깐씩 멈춰 찍습니다.</p>
+  </div>
+  <div class="pane" id="p2" hidden>
+    <div class="row"><button class="btn half" id="sdF" aria-pressed="true">앞면</button><button class="btn half" id="sdB" aria-pressed="false">뒷면</button><button class="btn half" id="sdL" aria-pressed="false">왼쪽 옆</button><button class="btn half" id="sdR" aria-pressed="false">오른쪽 옆</button></div>
+    <div class="pane" id="eSide" hidden>
+      <p id="sfNo">이 방향의 옆선 사진이 없습니다. 촬영에서 넣으면 옆선의 배색, 지퍼, 무늬가 3D에 들어갑니다. 넣지 않으면 앞뒤 사진의 가장자리가 이어집니다.</p>
+      <div class="pane" id="sfEd"><p>네 점의 위쪽은 겨드랑이(하의는 허리), 아래쪽은 밑단에 맞추세요. 배색이 있으면 그 바깥의 몸판 색까지 조금 포함해야 자연스럽게 섞입니다.</p>
+      <div class="row"><button class="btn half" id="sfOn">옆면에 반영</button><button class="btn half" id="sfMa">앞뒤와 색 맞춤</button><button class="btn half" id="sfCp">반대쪽에도 쓰기</button><button class="btn half" id="sfSw">좌우 바꾸기</button><button class="btn half" id="sfDl">옆선 사진 삭제</button></div></div>
+    </div>
+    <div class="pane" id="eMain">
+    <div class="pick"><button id="tPt" aria-pressed="true">점 이동</button><button id="tEr" aria-pressed="false">지우개</button><button id="tAd" aria-pressed="false">채우기</button><button id="undo">되돌리기</button><button id="auto">점 다시 찾기</button><button id="strt" aria-pressed="false">점끼리 직선 연결</button></div>
+    <label class="sl" id="brW" hidden>붓 크기<input type="range" id="br" min="6" max="60" value="22"><output></output></label>
+    <label class="sl">배경 제거<input type="range" id="sens" min="-100" max="100" value="0"><output></output></label>
+    </div>
+    <div><h2>옆트임 길이 (밑단에서 위로)</h2><div class="num"><label>왼쪽 (cm)<input type="number" id="slL" inputmode="decimal" min="0" max="100" step="1" value="0"></label><label>오른쪽 (cm)<input type="number" id="slR" inputmode="decimal" min="0" max="100" step="1" value="0"></label></div></div>
+    <div><h2>실제 치수 (줄자로 잰 단면)</h2><div class="num"><label id="lwT">가슴 단면 (cm)<input type="number" id="dw" inputmode="decimal" min="15" max="100" step="0.5"></label><label>총장 (cm)<input type="number" id="dl" inputmode="decimal" min="20" max="160" step="0.5"></label></div></div>
+    <div class="row"><button class="btn half" id="sym" aria-pressed="true">좌우 대칭 보정</button><button class="btn half" id="vneck" aria-pressed="false">브이넥</button><button class="btn half" id="fine" aria-pressed="false">정밀 계산(느림)</button></div>
+    <button class="btn go" id="toWear">3D 옷 만들기</button>
+  </div>
+  <div class="pane" id="p4" hidden>
+    <div class="caps"><div class="cap"><b>타이트샷 사진</b><label class="btn"><input type="file" id="dPc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="dP" accept="image/*" multiple>첨부하기</label></div><div class="cap"><b>타이트샷 영상</b><label class="btn"><input type="file" id="dVc" accept="video/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="dV" accept="video/*">첨부하기</label></div></div>
+    <p id="dNo">로고, 단추, 지퍼, 주머니, 원단처럼 돋보이게 할 부분을 가까이 찍어 넣으세요. 그 부분이 선명하게 합성되면서 실제 두께로 솟아오르고, 3D 화면에서 핀을 누르면 사진이나 영상이 열립니다.</p>
+    <div class="pick" id="dList"></div>
+    <div class="pane" id="dEd">
+      <div class="row"><button class="btn half" id="dSrc" aria-pressed="false">1. 쓸 부분 자르기</button><button class="btn half" id="dPos" aria-pressed="true">2. 옷 위에 놓기</button></div>
+      <div class="pick"><button id="dSf">앞면</button><button id="dSb">뒷면</button><button id="dZ" aria-pressed="false">확대해서 맞추기</button><button id="dSml">작게</button><button id="dBig">크게</button></div>
+      <label class="sl" id="dTw" hidden>영상 장면<input type="range" id="dT" min="0" max="100"><output></output></label>
+      <div><h2>특징 종류</h2><div class="pick" id="dK"></div></div>
+      <label class="sl">입체감<input type="range" id="dR" min="0" max="100"><output></output></label>
+      <label class="sl" id="dHw">실제 두께<input type="range" id="dH" min="0" max="10" step="0.5"><output></output></label>
+      <div class="num" id="dCw" hidden><label>사진에 담긴 원단의 실제 가로 (cm)<input type="number" id="dC2" inputmode="decimal" min="0.5" max="60" step="0.5"></label></div>
+      <div class="row"><button class="btn half" id="dOn">옷에 합성</button><button class="btn half" id="dMa">주변과 색 맞춤</button><button class="btn half" id="dPn">3D 핀 표시</button><button class="btn half" id="dRo">둥근 모양</button></div>
+      <div class="num"><label>이름<input type="text" id="dN" maxlength="30"></label><label>설명<input type="text" id="dM" maxlength="200" placeholder="예: 자개 단추 5개"></label></div>
+      <button class="btn" id="dDel">이 디테일 삭제</button>
+    </div>
+    <button class="btn go" id="dGo">3D 옷에 반영하기</button>
+  </div>
+  <div class="pane" id="p5" hidden>
+    <p id="sum"></p>
+    <div class="row"><button class="btn half" id="mk">만드는 과정 보기</button><button class="btn half" id="x3d2">옷만 3D 파일 저장</button></div>
+    <label class="sl">앞뒤 분리<input type="range" id="ex" min="0" max="100" value="0"><output></output></label>
+    <button class="btn go" id="toDress">마네킹에 입히기</button>
+    <div class="row"><button class="btn half" id="xVid2">옷만 360° 영상 저장</button><button class="btn half" id="xCut2">옷만 투명 PNG 저장</button></div>
+    <p>마네킹 없이 옷만 만든 3D입니다. 입력한 치수에 맞춘 보이지 않는 틀로 부피를 채워 보여 줍니다. 손가락으로 돌리고 두 손가락으로 확대하세요.</p>
+  </div>
+  <div class="pane" id="p3" hidden>
+    <div class="pick" id="sub"><button data-s="m" aria-pressed="true">모델</button><button data-s="f" aria-pressed="false">원단·색상</button><button data-s="b" aria-pressed="false">배경·조명</button><button data-s="x" aria-pressed="false">저장</button></div>
+    <div class="pane" id="s-m">
+      <p id="fit"></p>
+      <div class="pick" id="presets"></div>
+      <div id="bodyS"></div>
+      <label class="sl">팔 각도<input type="range" id="arm" min="10" max="85" value="17"><output></output></label>
+    </div>
+    <div class="pane" id="s-f" hidden>
+      <div><h2>원단</h2><div class="pick" id="fabs"></div></div>
+      <label class="sl">바람<input type="range" id="wind" min="0" max="100" value="0"><output></output></label>
+      <div><h2>다른 색상 보기</h2><div class="row" id="tints"></div></div>
+      <button class="btn" id="toForm">옷만 3D로 보기</button>
+      <button class="btn" id="again">처음부터 다시 입히기</button>
+    </div>
+    <div class="pane" id="s-b" hidden>
+      <div><h2>배경</h2><div class="row" id="bgs"></div></div>
+      <label class="sl">조명 색감<input type="range" id="warm" min="0" max="100" value="20"><output></output></label>
+      <div class="row"><button class="btn half" id="shB" aria-pressed="true">모델 보이기</button><button class="btn half" id="shF" aria-pressed="true">바닥 그림자</button><button class="btn half" id="shP" aria-pressed="true">디테일 핀</button></div>
+    </div>
+    <div class="pane" id="s-x" hidden>
+      <div class="row"><button class="btn half" id="a169" aria-pressed="true">가로 16:9</button><button class="btn half" id="a916" aria-pressed="false">세로 9:16</button></div>
+      <button class="btn go" id="xVid">360° 회전 영상 저장</button>
+      <button class="btn" id="xTour">디테일 순회 영상 저장</button>
+      <div class="row"><button class="btn half" id="xPng">사진 저장</button><button class="btn half" id="xCut">투명 배경 PNG</button><button class="btn half" id="x3d">3D 파일 저장</button><button class="btn half" id="xSave">옷장에 넣기</button></div>
+      <p id="xNote">3D 파일은 압축(zip) 하나에 GLB와 USDZ가 들어 있습니다. 아이폰 파일 앱에서 압축을 풀고 USDZ를 열면 AR로 볼 수 있습니다. 디테일의 색과 두께가 함께 들어갑니다. 원단 결의 요철과 핀은 이 앱 화면과 영상에만 나옵니다.</p>
+    </div>
+  </div>
+</section>
+</main>
+<nav aria-label="작업 단계"><button data-t="1">촬영</button><button data-t="2">보정</button><button data-t="4">디테일</button><button data-t="5">3D 옷</button><button data-t="3">입히기</button></nav>
+
+<style>
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:86vh;padding:18px;overflow-y:auto}dialog::backdrop{background:#000a}
+dialog h2{font-size:20px;margin:0 0 10px}dialog h3{font-size:16px;margin:16px 0 4px}dialog p,dialog li{font-size:15px;margin:0 0 6px}dialog ul{padding-left:20px;margin:0}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:12px 0}#list div{border:1px solid var(--line);border-radius:8px;overflow:hidden}#list img{width:100%;height:150px;object-fit:cover;display:block;background:var(--stage)}#list input{width:100%;border:0;background:none;padding:6px 8px;font-size:16px}#list .row{gap:0}#list .row button{flex:1;border:0;border-top:1px solid var(--line);background:none;min-height:44px;font-size:14px}
+</style>
+<dialog id="dC"><h2>옷장</h2><p>이 기기의 브라우저에만 보관됩니다. 중요한 옷은 작업 파일로도 저장해 두세요.</p><div id="list"></div><div class="row"><button class="btn half" id="pjS">현재 옷 작업 파일 저장</button><label class="btn half"><input type="file" id="pjO" accept=".json,application/json">작업 파일 열기</label><button class="btn half" data-x>닫기</button></div></dialog>
+<dialog id="dS"><h2>파일이 준비됐습니다</h2><p id="dSn"></p><div class="row" style="margin-top:12px"><button class="btn go" id="dSg">저장·공유하기</button><button class="btn half" data-x>닫기</button></div></dialog>
+<dialog id="dI"><h2>안내</h2>
+<h3>만드는 방식</h3><p>앞뒤 사진에서 옷 외곽을 따서 앞판과 뒤판을 만들고, 봉제선으로 이어 붙여 옷만 3D로 만든 뒤, 천 시뮬레이션으로 마네킹에 입힙니다. 사진과 영상은 이 기기 안에서만 처리되며 서버로 보내지 않습니다.</p>
+<h3>정확도를 좌우하는 것</h3><ul><li>실제 치수: 틀리면 핏이 그대로 틀어집니다.</li><li>기준점 위치: 목, 소매 끝, 겨드랑이, 밑단을 꼭 확인하세요.</li><li>옆면: 옆선 사진이 없으면 앞뒤 사진의 가장자리가 이어집니다.</li><li>디테일: 정면에서 가까이, 그림자 없이 찍은 사진일수록 자연스럽게 합성됩니다.</li><li>조명: 사진에 찍힌 그림자와 주름은 무늬로 남습니다.</li></ul>
+<h3>아직 표현하지 못하는 것</h3><ul><li>세운 카라, 후드, 겹쳐 여민 앞섶</li><li>비치는 소재, 안감, 여러 벌 겹쳐 입기</li><li>옷끼리 닿는 부분은 살짝 겹쳐 보일 수 있습니다.</li></ul>
+<h3>기기 점검</h3><p>이 휴대폰에서 어떤 기능이 되는지 확인합니다. 문제가 있으면 이 화면을 캡처해 알려 주세요.</p><button class="btn" id="chk">점검 시작</button><ul id="chkO" style="margin-top:8px"></ul>
+<h3>가벼운 모드</h3><p>화면이 멈추거나 느리면 켜세요. 질감 해상도와 천 계산량을 줄입니다. 켜면 앱이 다시 시작되니 작업 중인 옷은 먼저 옷장에 넣으세요.</p><button class="btn" id="lite" aria-pressed="false">가벼운 모드</button>
+<h3>사용한 소스</h3><p>외부 오픈소스, 외부 AI 모델, 외부 폰트, 스캔 인체 데이터를 쓰지 않았습니다. 사람 모델은 수식으로 만든 마네킹입니다. 옷 사진의 상표와 디자인 권리는 해당 권리자에게 있습니다.</p>
+<div class="row" style="margin-top:14px"><button class="btn half" data-x>닫기</button></div></dialog>
+
+<script>
+/* 옷 3D 엔진: 사람 모델, 옷 패턴, 천 시뮬레이션. 외부 라이브러리 없음. 단위는 미터(패턴은 cm). */
+(function (g) {
+  'use strict';
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+  const ellPerim = (a, b) => Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)));
+
+  /* ---------- 단면을 이어 만든 입체(loft) ---------- */
+  function pchip(xs, ys) {
+    const n = xs.length, d = [], m = [];
+    for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    for (let i = 0; i < n; i++) {
+      if (i === 0) m.push(d[0]); else if (i === n - 1) m.push(d[n - 2]);
+      else m.push(d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+    }
+    return x => {
+      let i = 0; while (i < n - 2 && x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = clamp((x - xs[i]) / h, 0, 1), t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+  // keys: [t, a(가로 반지름), b(앞뒤 반지름), cz, cx]
+  function loft(keys) {
+    const N = 240, t0 = keys[0][0], t1 = keys[keys.length - 1][0], T = [];
+    for (let c = 1; c < 5; c++) {
+      const f = pchip(keys.map(k => k[0]), keys.map(k => k[c] || 0)), arr = new Float32Array(N + 1);
+      for (let i = 0; i <= N; i++) arr[i] = f(lerp(t0, t1, i / N));
+      T.push(arr);
+    }
+    const [A, B, Z, X] = T;
+    return (x, t, z) => {
+      const u = clamp((t - t0) / (t1 - t0), 0, 1) * N, i = Math.min(N - 1, u | 0), f = u - i;
+      const a = lerp(A[i], A[i + 1], f), b = lerp(B[i], B[i + 1], f);
+      const p = x - lerp(X[i], X[i + 1], f), q = z - lerp(Z[i], Z[i + 1], f);
+      const k0 = Math.hypot(p / a, q / b);
+      let d = k0 < 1e-4 ? -Math.min(a, b) : k0 * (k0 - 1) / Math.hypot(p / (a * a), q / (b * b));
+      const o = t < t0 ? t0 - t : t > t1 ? t - t1 : 0;
+      if (o > 0) d = d > 0 ? Math.hypot(d, o) : o;
+      return d;
+    };
+  }
+  const ellipsoid = (cx, cy, cz, a, b, c) => (x, y, z) => {
+    x -= cx; y -= cy; z -= cz;
+    const k0 = Math.hypot(x / a, y / b, z / c);
+    return k0 < 1e-4 ? -Math.min(a, b, c) : k0 * (k0 - 1) / Math.hypot(x / (a * a), y / (b * b), z / (c * c));
+  };
+
+  /* ---------- 거리장 격자 ---------- */
+  class Grid {
+    constructor(f, min, max, h) {
+      this.min = min; this.h = h;
+      this.n = [0, 1, 2].map(i => Math.ceil((max[i] - min[i]) / h) + 1);
+      const [nx, ny, nz] = this.n; this.d = new Float32Array(nx * ny * nz);
+      let i = 0;
+      for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++)
+        this.d[i++] = f(min[0] + x * h, min[1] + y * h, min[2] + z * h);
+      this.out = new Float64Array(4);
+    }
+    // 바깥이면 false. out = [거리, 법선]
+    q(x, y, z) {
+      const h = this.h, n = this.n, m = this.min, nx = n[0], nxy = nx * n[1];
+      const fx = (x - m[0]) / h, fy = (y - m[1]) / h, fz = (z - m[2]) / h;
+      if (!(fx >= 0 && fy >= 0 && fz >= 0 && fx < nx - 1 && fy < n[1] - 1 && fz < n[2] - 1)) return false;
+      const ix = fx | 0, iy = fy | 0, iz = fz | 0, a = fx - ix, b = fy - iy, c = fz - iz, D = this.d, i = ix + iy * nx + iz * nxy;
+      const d000 = D[i], d100 = D[i + 1], d010 = D[i + nx], d110 = D[i + nx + 1], j = i + nxy;
+      const d001 = D[j], d101 = D[j + 1], d011 = D[j + nx], d111 = D[j + nx + 1];
+      const x00 = d000 + (d100 - d000) * a, x10 = d010 + (d110 - d010) * a, x01 = d001 + (d101 - d001) * a, x11 = d011 + (d111 - d011) * a;
+      const y0 = x00 + (x10 - x00) * b, y1 = x01 + (x11 - x01) * b;
+      const gx = (((d100 - d000) * (1 - b) + (d110 - d010) * b) * (1 - c) + ((d101 - d001) * (1 - b) + (d111 - d011) * b) * c) / h;
+      const gy = ((x10 - x00) * (1 - c) + (x11 - x01) * c) / h, gz = (y1 - y0) / h;
+      const L = Math.max(Math.hypot(gx, gy, gz), 0.3), o = this.out;
+      o[0] = (y0 + (y1 - y0) * c) / Math.max(L, 1); o[1] = gx / L; o[2] = gy / L; o[3] = gz / L;
+      return true;
+    }
+  }
+  // 격자에서 표면 메시 추출(surface nets)
+  function surface(grid, f) {
+    const [nx, ny, nz] = grid.n, D = grid.d, h = grid.h, m = grid.min, id = new Int32Array(D.length).fill(-1), P = [], I = [];
+    const at = (x, y, z) => x + y * nx + z * nx * ny;
+    const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+      const v = []; let mask = 0;
+      for (let k = 0; k < 8; k++) { v[k] = D[at(x + (k & 1), y + (k >> 1 & 1), z + (k >> 2))]; if (v[k] < 0) mask |= 1 << k; }
+      if (!mask || mask === 255) continue;
+      let sx = 0, sy = 0, sz = 0, c = 0;
+      for (const [a, b] of E) if ((v[a] < 0) !== (v[b] < 0)) {
+        const t = v[a] / (v[a] - v[b]);
+        sx += lerp(a & 1, b & 1, t); sy += lerp(a >> 1 & 1, b >> 1 & 1, t); sz += lerp(a >> 2, b >> 2, t); c++;
+      }
+      id[at(x, y, z)] = P.length / 3;
+      P.push(m[0] + (x + sx / c) * h, m[1] + (y + sy / c) * h, m[2] + (z + sz / c) * h);
+    }
+    const S = [1, nx, nx * ny];
+    for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
+      const i = at(x, y, z), s = D[i] < 0;
+      for (let ax = 0; ax < 3; ax++) if (s !== (D[i + S[ax]] < 0)) {
+        const u = S[(ax + 1) % 3], w = S[(ax + 2) % 3], a = id[i - u - w], b = id[i - w], c = id[i], d = id[i - u];
+        if (a < 0 || b < 0 || c < 0 || d < 0) continue;
+        s ? I.push(a, b, c, a, c, d) : I.push(a, c, b, a, d, c);
+      }
+    }
+    const pos = new Float32Array(P), nor = new Float32Array(P.length), e = 0.004;
+    for (let i = 0; i < P.length; i += 3) {
+      let x = P[i], y = P[i + 1], z = P[i + 2], a, b, c;
+      for (let k = 0; k < 2; k++) {
+        a = f(x + e, y, z) - f(x - e, y, z); b = f(x, y + e, z) - f(x, y - e, z); c = f(x, y, z + e) - f(x, y, z - e);
+        const L = Math.hypot(a, b, c) || 1, G = Math.max(L / (2 * e), 0.5); a /= L; b /= L; c /= L;
+        if (k === 0) { const d = clamp(f(x, y, z) / G, -h / 2, h / 2); x -= a * d; y -= b * d; z -= c * d; }
+      }
+      pos[i] = x; pos[i + 1] = y; pos[i + 2] = z; nor[i] = a; nor[i + 1] = b; nor[i + 2] = c;
+    }
+    return { pos, nor, idx: new Uint32Array(I) };
+  }
+
+  /* ---------- 사람 모델 ---------- */
+  class Body {
+    // o: {sex:'f'|'m', height, chest, waist, hip, shoulder} cm
+    constructor(o) {
+      this.o = o; const H = this.H = o.height / 100, f = o.sex === 'f', S = o.shoulder / 100;
+      const half = (c, r) => { const a = c / 100 / ellPerim(1, r); return [a, a * r]; };
+      let kc = f ? 0.93 : 1, kw = 1, kh = 0.97, torso;
+      const build = () => {
+        const [ca, cb] = half(o.chest * kc, f ? 0.7 : 0.72), [wa, wb] = half(o.waist * kw, f ? 0.74 : 0.8), [ha, hb] = half(o.hip * kh, f ? 0.68 : 0.72);
+        const leg = o.hip / 100 / (H * (f ? 0.555 : 0.54));
+        const base = loft([
+          [.462 * H, .05 * H, .035 * H, -.004], [.49 * H, ha * .9, hb * .88, -.006], [.525 * H, ha, hb, -.008], [.57 * H, lerp(ha, wa, .45), lerp(hb, wb, .5), -.004],
+          [.625 * H, wa, wb, .002], [.68 * H, lerp(wa, ca, .7), lerp(wb, cb, .75), 0], [.725 * H, ca, cb, -.004], [.765 * H, ca * .99, cb * .9, -.01],
+          [.797 * H, S / 2 - .022 * H, .048 * H, -.014], [.818 * H, S / 2 * .66, .042 * H, -.016], [.836 * H, .044 * H, .037 * H, -.014],
+          [.86 * H, .032 * H, .034 * H, -.006], [.9 * H, .031 * H, .034 * H, .004]]);
+        const parts = f ? [[.041 * H, .722 * H, cb * .62, .040 * H, .038 * H, .040 * H + (o.chest - 80) * .0004], [.038 * H, .512 * H, -hb * .5, .044 * H, .045 * H, .044 * H]]
+          : [[.044 * H, .74 * H, cb * .55, .05 * H, .035 * H, .036 * H], [.036 * H, .512 * H, -hb * .5, .04 * H, .045 * H, .042 * H]];
+        const el = parts.map(p => ellipsoid(...p));
+        const L = loft([[.03 * H, .017 * H, .022 * H, -.004, .052 * H], [.055 * H, .0195 * H, .024 * H, -.004, .052 * H], [.11 * H, .021 * H * leg, .024 * H * leg, -.006, .052 * H],
+          [.215 * H, .031 * H * leg, .036 * H * leg, -.012, .053 * H], [.285 * H, .0315 * H, .034 * H, 0, .053 * H], [.37 * H, .042 * H * leg, .046 * H * leg, .002, .052 * H],
+          [.45 * H, .049 * H * leg, .054 * H * leg, -.002, .051 * H], [.505 * H, .046 * H * leg, .05 * H * leg, -.004, .05 * H]]);
+        const foot = ellipsoid(.056 * H, .017 * H, .028 * H, .025 * H, .02 * H, .07 * H);
+        const head = ellipsoid(0, .934 * H, .006, .043 * H, .066 * H, .054 * H);
+        torso = (x, y, z) => {
+          const ax = Math.abs(x);
+          let d = base(x, y, z);
+          if (y > .6 * H) d = smin(d, el[0](ax, y, z), .075); else d = smin(d, el[1](ax, y, z), .04);
+          if (y < .6 * H) d = smin(d, smin(L(ax, y, z), foot(ax, y, z), .03), .022);
+          if (y > .8 * H) d = smin(d, head(x, y, z), .025);
+          return d;
+        };
+      };
+      build();
+      for (let i = 0; i < 2; i++) { kc *= o.chest / this.girth(torso, .722 * H); kw *= o.waist / this.girth(torso, .625 * H); kh *= o.hip / this.girth(torso, .518 * H); build(); }
+      this.f = torso;
+      const ak = f ? 1 : 1.13;
+      this.armF = loft([[-.026 * H, .012 * H, .012 * H], [-.012 * H, .026 * H * ak, .027 * H * ak], [.03 * H, .0275 * H * ak, .031 * H * ak], [.09 * H, .0255 * H * ak, .0285 * H * ak], [.17 * H, .0205 * H * ak, .022 * H * ak, .002],
+        [.215 * H, .0205 * H * ak, .0215 * H * ak, .005], [.31 * H, .0135 * H * ak, .0155 * H * ak, .012], [.345 * H, .012 * H, .022 * H, .014], [.385 * H, .011 * H, .023 * H, .018], [.43 * H, .007 * H, .012 * H, .022]]);
+      this.J = [S / 2 - .027 * H, .79 * H, -.012];
+      this.grid = new Grid(torso, [-.34, -.03, -.26], [.34, H + .04, .26], .014);
+      this.agrid = new Grid(this.armF, [-.1, -.09, -.1], [.1, .46 * H, .1], .01);
+      this.mesh = surface(this.grid, torso);
+      this.armMesh = surface(this.agrid, this.armF);
+      this.setArm(.4);
+    }
+    setArm(th) { this.th = th; this.c = Math.cos(th); this.s = Math.sin(th); }
+    girth(f, y) { // 볼록 둘레(cm) = 줄자로 잰 값
+      const P = [], n = 96;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); let lo = 0, hi = .45;
+        for (let r = .44; r > 0; r -= .02) if (f(c * r, y, s * r) < 0) { lo = r; hi = r + .02; break; }
+        for (let k = 0; k < 10; k++) { const m = (lo + hi) / 2; f(c * m, y, s * m) < 0 ? lo = m : hi = m; }
+        P.push([c * lo, s * lo]);
+      }
+      P.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), h = [];
+      for (const Q of [P, P.slice().reverse()]) { const s = h.length; for (const p of Q) { while (h.length >= s + 2 && cr(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); } h.pop(); }
+      let L = 0; for (let i = 0; i < h.length; i++) { const q = h[(i + 1) % h.length]; L += Math.hypot(q[0] - h[i][0], q[1] - h[i][1]); }
+      return L * 100;
+    }
+    toArm(x, y, z, o) { // 팔 좌표계
+      const s = x < 0 ? -1 : 1, px = x - s * this.J[0], py = y - this.J[1];
+      o[0] = px * this.c + py * s * this.s; o[1] = px * s * this.s - py * this.c; o[2] = z - this.J[2]; return s;
+    }
+    dist(x, y, z, a, b) { // a, b: 몸통과 팔을 얇게 줄이는 양
+      const o = [0, 0, 0]; this.toArm(x, y, z, o);
+      return Math.min(this.f(x, y, z) + a, this.armF(o[0], o[1], o[2]) + b);
+    }
+    armWorld(side, pos, nor) { // 팔 메시를 현재 각도로 배치
+      const s = side, c = this.c, sn = this.s, n = pos.length, P = new Float32Array(n), N = new Float32Array(n);
+      for (let i = 0; i < n; i += 3) {
+        const u = pos[i], t = pos[i + 1];
+        P[i] = s * this.J[0] + u * c + t * s * sn; P[i + 1] = this.J[1] + u * s * sn - t * c; P[i + 2] = this.J[2] + pos[i + 2];
+        const a = nor[i], b = nor[i + 1]; N[i] = a * c + b * s * sn; N[i + 1] = a * s * sn - b * c; N[i + 2] = nor[i + 2];
+      }
+      return { pos: P, nor: N };
+    }
+  }
+
+  /* ---------- 패턴 ---------- */
+  const TOPO = {
+    sleeve: [['neckL', 'cuffOutL', 1], ['cuffOutL', 'cuffInL', 0], ['cuffInL', 'armpitL', 1], ['armpitL', 'hemL', 1], ['hemL', 'hemR', 0], ['hemR', 'armpitR', 1], ['armpitR', 'cuffInR', 1], ['cuffInR', 'cuffOutR', 0], ['cuffOutR', 'neckR', 1], ['neckR', 'neckL', 2]],
+    vest: [['neckL', 'shL', 1], ['shL', 'armpitL', 0], ['armpitL', 'hemL', 1], ['hemL', 'hemR', 0], ['hemR', 'armpitR', 1], ['armpitR', 'shR', 0], ['shR', 'neckR', 1], ['neckR', 'neckL', 2]],
+    skirt: [['waistL', 'hemL', 1], ['hemL', 'hemR', 0], ['hemR', 'waistR', 1], ['waistR', 'waistL', 3]],
+    pants: [['waistL', 'outL', 1], ['outL', 'inL', 0], ['inL', 'crotch', 1], ['crotch', 'inR', 1], ['inR', 'outR', 0], ['outR', 'waistR', 1], ['waistR', 'waistL', 3]]
+  };
+  const plen = p => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
+  function resample(p, n) { // n 구간 → n+1 점
+    const L = plen(p), out = [p[0].slice()]; let i = 1, acc = 0;
+    for (let k = 1; k < n; k++) {
+      const t = L * k / n;
+      while (i < p.length - 1 && acc + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) < t) { acc += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); i++; }
+      const d = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) || 1, u = clamp((t - acc) / d, 0, 1);
+      out.push([lerp(p[i - 1][0], p[i][0], u), lerp(p[i - 1][1], p[i][1], u)]);
+    }
+    out.push(p[p.length - 1].slice()); return out;
+  }
+  function smooth(p, it) {
+    for (let k = 0; k < it; k++) { const q = p.map(a => a.slice()); for (let i = 1; i < p.length - 1; i++) { q[i][0] = (p[i - 1][0] + 2 * p[i][0] + p[i + 1][0]) / 4; q[i][1] = (p[i - 1][1] + 2 * p[i][1] + p[i + 1][1]) / 4; } p = q; }
+    return p;
+  }
+  const area = p => { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += p[j][0] * p[i][1] - p[i][0] * p[j][1]; return a / 2; };
+  const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+  // 사진 외곽선(contour)과 기준점으로 구간별 선을 뽑는다
+  function trace(topo, lm, contour, straight) {
+    const T = TOPO[topo], ord = T.map(s => lm[s[0]]);
+    let C = contour && contour.length > 20 && !straight ? contour : null;
+    if (C && area(C) * area(ord) < 0) C = C.slice().reverse();
+    const near = p => { let b = 0, m = 1e9; for (let i = 0; i < C.length; i++) { const d = (C[i][0] - p[0]) ** 2 + (C[i][1] - p[1]) ** 2; if (d < m) { m = d; b = i; } } return b; };
+    return T.map(([a, b, k]) => {
+      const p = lm[a], q = lm[b];
+      if (k === 2 || k === 3 || !C) return [p, q];
+      const i = near(p), j = near(q), n = C.length, m = (j - i + n) % n, line = [];
+      for (let t = 0; t <= m; t++) line.push(C[(i + t) % n]);
+      const D = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      if (line.length < 3 || plen(line) > D * 1.9 + 8) return [p, q];
+      // 끝점을 기준점에 부드럽게 맞춘다
+      const e0 = [p[0] - line[0][0], p[1] - line[0][1]], l = line.length - 1, e1 = [q[0] - line[l][0], q[1] - line[l][1]];
+      return smooth(line.map((c, t) => { const u = t / l; return [c[0] + e0[0] * (1 - u) + e1[0] * u, c[1] + e0[1] * (1 - u) + e1[1] * u]; }), 6);
+    });
+  }
+  function neckCurve(a, c, b, n, pow) {
+    const out = [];
+    for (let i = 0; i <= n; i++) {
+      const s = 2 * i / n - 1, w = 1 - Math.pow(Math.abs(s), pow), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      out.push([lerp(a[0], b[0], i / n) + (c[0] - mx) * w, lerp(a[1], b[1], i / n) + (c[1] - my) * w]);
+    }
+    return out;
+  }
+  function delaunay(P) {
+    const n = P.length; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of P) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    const D = Math.max(x1 - x0, y1 - y0) * 20, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    const Q = P.concat([[mx - D, my - D], [mx + D, my - D], [mx, my + D]]);
+    const mk = (a, b, c) => {
+      const [ax, ay] = Q[a], bx = Q[b][0] - ax, by = Q[b][1] - ay, cx = Q[c][0] - ax, cy = Q[c][1] - ay, d = 2 * (bx * cy - by * cx) || 1e-12;
+      const b2 = bx * bx + by * by, c2 = cx * cx + cy * cy, ux = (cy * b2 - by * c2) / d, uy = (bx * c2 - cx * b2) / d;
+      return [a, b, c, ax + ux, ay + uy, ux * ux + uy * uy];
+    };
+    const ord = [...Array(n).keys()].sort((a, b) => P[a][0] - P[b][0]);
+    let open = [mk(n, n + 1, n + 2)]; const done = [];
+    for (const i of ord) {
+      const [x, y] = Q[i], edge = new Map(), keep = [];
+      for (const t of open) {
+        const dx = x - t[3], dy = y - t[4];
+        if (dx > 0 && dx * dx > t[5]) { done.push(t); continue; }
+        if (dx * dx + dy * dy >= t[5] - 1e-9) { keep.push(t); continue; }
+        for (const [a, b] of [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]]) { const k = a < b ? a * 1e5 + b : b * 1e5 + a; edge.has(k) ? edge.set(k, null) : edge.set(k, [a, b]); }
+      }
+      for (const e of edge.values()) if (e) keep.push(mk(e[0], e[1], i));
+      open = keep;
+    }
+    return done.concat(open).filter(t => t[0] < n && t[1] < n && t[2] < n).map(t => t.slice(0, 3));
+  }
+  function mvc(poly, target, x, y) { // 평균값 좌표: 외곽 대응을 안쪽으로 매끄럽게 보간
+    const n = poly.length; let W = 0, U = 0, V = 0, pt = 0;
+    const T = new Float64Array(n), R = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = poly[i], b = poly[(i + 1) % n], ax = a[0] - x, ay = a[1] - y, bx = b[0] - x, by = b[1] - y;
+      R[i] = Math.hypot(ax, ay); if (R[i] < 1e-5) return target[i].slice();
+      const cr = ax * by - ay * bx, dt = ax * bx + ay * by, rb = Math.hypot(bx, by);
+      T[i] = Math.abs(cr) < 1e-9 ? 0 : (R[i] * rb - dt) / cr;
+    }
+    pt = T[n - 1];
+    for (let i = 0; i < n; i++) { const w = (pt + T[i]) / R[i]; W += w; U += w * target[i][0]; V += w * target[i][1]; pt = T[i]; }
+    return [U / W, V / W];
+  }
+  const REF = { sleeve: ['armpitL', 'armpitR', 'neckL', 'neckR', 'hemL', 'hemR'], vest: ['armpitL', 'armpitR', 'neckL', 'neckR', 'hemL', 'hemR'], skirt: ['waistL', 'waistR', 'waistL', 'waistR', 'hemL', 'hemR'], pants: ['waistL', 'waistR', 'waistL', 'waistR', 'outL', 'outR'] };
+
+  /* o: {topo, front:{lm,contour}, back:{lm,contour}|null, width, length(cm), sym, neckPow, straight, maxV} → 패턴+메시 */
+  function buildGarment(o) {
+    const T = TOPO[o.topo], n = T.length, R = REF[o.topo], hasNeck = T[n - 1][2] === 2;
+    const panel = (src, isBack) => {
+      const lm = src.lm, mid = (a, b, k) => (lm[a][k] + lm[b][k]) / 2;
+      const x0 = mid(R[0], R[1], 0), y0 = mid(R[2], R[3], 1), sx = o.width / Math.abs(lm[R[0]][0] - lm[R[1]][0]), sy = o.length / Math.max(1, mid(R[4], R[5], 1) - y0);
+      let px = trace(o.topo, lm, src.contour, src.straight || o.straight);
+      const flip = p => { const r = p.slice(0, n - 1).reverse().map(s => s.slice().reverse()); r.push(p[n - 1].slice().reverse()); return r; };
+      if (isBack) px = flip(px);
+      const m = isBack ? -1 : 1, cm = p => [(p[0] - x0) * sx * m, (p[1] - y0) * sy];
+      let g = px.map(s => s.map(cm));
+      return { px, g, cm, sx, sy, flip, neck: hasNeck ? cm(lm.neckC) : null, neckPx: hasNeck ? lm.neckC : null };
+    };
+    const F = panel(o.front, false), B = o.back ? panel(o.back, true) : null;
+    const mir = g => F.flip(g).map(s => s.map(p => [-p[0], p[1]]));
+    // 앞뒤와 좌우를 평균해 공통 봉제선을 만든다
+    const src = [F.g]; if (B) src.push(B.g); if (o.sym) src.slice().forEach(g => src.push(mir(g)));
+    const A = Math.abs(area(F.g.flatMap(s => s.slice(0, -1)))), maxV = o.maxV || 3000;
+    const h = clamp(Math.sqrt(A * 2 / maxV / .866), 1.25, 3.2);
+    const cnt = T.map((_, i) => Math.max(2, Math.round(src.reduce((s, g) => s + plen(g[i]), 0) / src.length / h)));
+    if (o.sym) for (let i = 0; i < n - 1; i++) cnt[i] = cnt[n - 2 - i] = Math.max(cnt[i], cnt[n - 2 - i]);
+    const avg = T.map((_, i) => { const rs = src.map(g => resample(g[i], cnt[i])); return rs[0].map((_, k) => [rs.reduce((s, r) => s + r[k][0], 0) / rs.length, rs.reduce((s, r) => s + r[k][1], 0) / rs.length]); });
+    for (let i = 0; i < n; i++) avg[i][avg[i].length - 1] = avg[(i + 1) % n][0];
+    const X2 = [], lmv = {}, seamV = [], pan = [], ring = [];
+    T.forEach(([a], i) => { lmv[a] = X2.length; X2.push(avg[i][0]); });
+    T.forEach(([a, b, k], i) => { if (k !== 1) return; const r = [lmv[a]]; for (let t = 1; t < cnt[i]; t++) { r.push(X2.length); X2.push(avg[i][t]); } seamV[i] = r; });
+    // 옆트임: 밑단에서 지정한 길이만큼 앞뒤 봉제를 푼다
+    const slit = new Set(), split = new Map();
+    T.forEach(([a, b, k], i) => {
+      const m = /^(armpit|waist)([LR])(hem|out)[LR]$/.exec(a + b) || /^(hem|out)([LR])(armpit|waist)[LR]$/.exec(a + b); if (k !== 1 || !m) return; const want = Math.min(o.slit?.[m[2]] || 0, plen(avg[i]) * .75); if (want < 1) return;
+      const down = /^(hem|out)/.test(b), q = seamV[i].concat(lmv[b]); if (down) q.reverse(); let L = 0; slit.add(q[0]); for (let t = 1; t < q.length; t++) { L += Math.hypot(X2[q[t]][0] - X2[q[t - 1]][0], X2[q[t]][1] - X2[q[t - 1]][1]); if (L > want) break; slit.add(q[t]); }
+    });
+    const tris = [], side = [], rend = { sim: [], uv: [], idx: [] };
+    for (const p of [0, 1]) {
+      const S = p && B ? B : F, own = !(p && !B), G = [], ids = [], P = [];
+      T.forEach(([a, b, k], i) => {
+        let pts = avg[i], ph = resample(own ? S.px[i] : F.flip(S.px)[i], cnt[i]), m = cnt[i];
+        if (k === 2) {
+          const depth = p && !B ? Math.min(2.5, S.neck[1]) : S.neck[1], cpx = p && !B ? [S.neckPx[0], S.neckPx[1] - (S.neck[1] - depth) / S.sy] : S.neckPx;
+          m = Math.max(6, Math.round((Math.abs(avg[i][0][0] - avg[i][m][0]) + Math.max(0, depth) * 1.4) / h));
+          const my = (avg[i][0][1] + avg[i][cnt[i]][1]) / 2;
+          pts = neckCurve(avg[i][0], [0, my + depth], avg[i][cnt[i]], m, p ? 2.4 : o.neckPow || 2.4);
+          const e = own ? S.px[i] : F.flip(S.px)[i];
+          ph = neckCurve(e[0], cpx, e[1], m, p ? 2.4 : o.neckPow || 2.4);
+        }
+        for (let t = 0; t < m; t++) {
+          let v = t === 0 ? lmv[a] : k === 1 ? seamV[i][t] : -1;
+          if (v < 0) { v = X2.length; X2.push(pts[t]); }
+          if (k >= 2) ring.push(v);
+          if (p && slit.has(v)) { if (!split.has(v)) { split.set(v, X2.length); X2.push(X2[v].slice()); } v = split.get(v); }
+          G.push(pts[t]); ids.push(v); P.push(ph[t]);
+        }
+        if (k >= 2) ring.push(lmv[b]);
+      });
+      // 배경색이 묻지 않도록 사진 쪽 외곽을 안으로 살짝 들인다
+      const np = P.length, sg = Math.sign(area(P)), ins = (o.inset || 3);
+      const PI = P.map((q, i) => { const a = P[(i + np - 2) % np], b = P[(i + 2) % np], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [q[0] - dy / L * ins * sg, q[1] + dx / L * ins * sg]; });
+      const pts = G.slice(), id = ids.slice(), nb = G.length; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const q of G) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
+      let row = 0;
+      for (let y = y0 + h * .4; y < y1; y += h * .866, row++) for (let x = Math.floor(x0 / h) * h + (row & 1 ? h / 2 : 0); x < x1; x += h) {
+        if (!inside(G, x, y)) continue;
+        let ok = true; for (let i = 0; i < nb && ok; i++) if ((G[i][0] - x) ** 2 + (G[i][1] - y) ** 2 < h * h * .42) ok = false;
+        if (ok) { pts.push([x + Math.sin(row * 7.1 + x) * h * .02, y + Math.sin(x * 3.7) * h * .02]); id.push(X2.length); X2.push(pts[pts.length - 1]); }
+      }
+      const base = rend.sim.length;
+      pts.forEach((q, i) => { const uv = i < nb ? PI[i] : mvc(G, PI, q[0], q[1]); rend.sim.push(id[i]); rend.uv.push(uv[0], uv[1], p && B ? 1 : 0); });
+      for (const t of delaunay(pts)) {
+        const a = pts[t[0]], b = pts[t[1]], c = pts[t[2]];
+        if (!inside(G, (a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) continue;
+        const ar = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        if (Math.abs(ar) < h * h * .02) continue;
+        const v = (ar > 0) === (p === 0) ? [t[0], t[2], t[1]] : t; // 앞판은 +z를 향한다
+        tris.push(v.map(i => id[i])); side.push(p); rend.idx.push(...v.map(i => i + base));
+      }
+      pan.push({ G });
+    }
+    return { topo: o.topo, X2, tris, side, rend, lmv, seamV, ring: [...new Set(ring)], ringEdges: ring, h, pan, width: o.width, length: o.length, nv: X2.length };
+  }
+
+  /* ---------- 천 시뮬레이션(XPBD) ---------- */
+  const FABRIC = {
+    cotton: { name: '면', bend: 2.5e-3, stretch: 2e-7, damp: 1.6, fric: .45, drag: 1 },
+    knit: { name: '니트', bend: 2e-2, stretch: 3e-6, damp: 2.2, fric: .6, drag: .8 },
+    silk: { name: '실크·새틴', bend: 1.2e-1, stretch: 4e-7, damp: 1.0, fric: .2, drag: 1.8 },
+    denim: { name: '데님', bend: 1.5e-4, stretch: 5e-8, damp: 2.2, fric: .55, drag: .5 },
+    leather: { name: '가죽·패딩', bend: 3e-5, stretch: 5e-8, damp: 2.8, fric: .5, drag: .4 }
+  };
+  const ARM_THIN = .35; // 팔은 가늘어서 덜 줄인다(다 줄이면 천이 팔을 통과한다)
+  class Sim {
+    constructor(gm, body, fabric) {
+      this.g = gm; this.b = body; this.fab = FABRIC[fabric]; this.t = 0; this.wind = 0; this.still = 0; this.asleep = false; this.thick = .0055;
+      const n = gm.nv, B = body, H = B.H; this.n = n; this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); this.v = new Float32Array(n * 3); this.nor = new Float32Array(n * 3);
+      const top = gm.topo === 'sleeve' || gm.topo === 'vest', X = gm.X2, L = gm.lmv; let yT;
+      this.pinY = null; let ringScale = 1;
+      if (top) {
+        const nx = clamp(Math.abs(X[L.neckL][0] - X[L.neckR][0]) / 200, .035 * H, .09 * H); yT = .8 * H;
+        for (let y = .87 * H; y > .7 * H; y -= .002) if (B.f(nx, y, -.014) < 0) { yT = y + .008; break; }
+      } else {
+        const w = gm.width * 2; yT = .632 * H; let girth = B.girth(B.f, yT);
+        while (yT > .56 * H && girth < w - 1) { yT -= .006; girth = B.girth(B.f, yT); }
+        ringScale = Math.min(1, (girth + 4.2) / w); this.pinY = yT;
+      }
+      this.yT = yT; this.th0 = .35; let shift = null;
+      if (gm.topo === 'sleeve') {
+        // 팔은 진동(겨드랑이~어깨선) 가운데를 지나게 세우고, 소매는 그 지점에서 팔 방향으로 돌려 놓는다.
+        // 원래 길이는 구속 조건이 기억하므로 시작 모양이 달라도 치수는 유지된다.
+        const pt = v => [Math.abs(X[v][0]) / 100, yT - X[v][1] / 100], A = pt(L.armpitR), top = gm.seamV[8].concat(L.neckR).map(pt), und = gm.seamV[6].concat(L.cuffInR).map(pt);
+        const near = top.reduce((a, b) => Math.hypot(b[0] - A[0], (b[1] - A[1])) < Math.hypot(a[0] - A[0], a[1] - A[1]) ? b : a), M = [(A[0] + near[0]) / 2, (A[1] + near[1]) / 2], co = pt(L.cuffOutR), ci = pt(L.cuffInR), K = [(co[0] + ci[0]) / 2, (co[1] + ci[1]) / 2];
+        const ph = Math.atan2(K[0] - M[0], M[1] - K[1]); this.th0 = clamp(Math.atan2(Math.max(.02, M[0] - B.J[0]), B.J[1] - M[1]), Math.max(.2, ph - .25), 1.45);
+        const fr = (p, th, O) => { const x = p[0] - O[0], y = p[1] - O[1], a = Math.sin(th), b = Math.cos(th); return [x * a - y * b, x * b + y * a]; };
+        const line = q => { const r = q.map(p => fr(p, ph, M)).sort((a, b) => a[0] - b[0]); return u => { if (u <= r[0][0]) return r[0][1]; for (let i = 1; i < r.length; i++) if (u <= r[i][0]) return lerp(r[i - 1][1], r[i][1], (u - r[i - 1][0]) / (r[i][0] - r[i - 1][0] || 1)); return r[r.length - 1][1]; }; };
+        const up = line(top), dn = line(und), uK = fr(K, ph, M)[0], uM = fr(M, this.th0, B.J)[0], ss = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+        shift = i => {
+          const p = pt(i), [u, v] = fr(p, ph, M); if (u > uK + .12 || v < dn(u) - .015) return null;
+          const w = ss((u + .04) / .09) * ss((p[0] - A[0] + .03) / .05); if (!w) return null;
+          const U = uM + u, V = v - (up(u) + dn(u)) / 2, a = Math.sin(this.th0), b = Math.cos(this.th0), nx = B.J[0] + U * a + V * b, ny = B.J[1] - U * b + V * a, g = Math.sign(X[i][0]); return [g * (nx - p[0]) * w, (ny - p[1]) * w];
+        };
+      }
+      B.setArm(this.th0); this.th = this.th0; this.target = .3;
+      this.shrink = .036;
+      const isSeam = new Uint8Array(n), onF = new Uint8Array(n), onB = new Uint8Array(n);
+      gm.tris.forEach((t, i) => t.forEach(v => (gm.side[i] ? onB : onF)[v] = 1));
+      for (let i = 0; i < n; i++) isSeam[i] = onF[i] && onB[i];
+      for (let i = 0; i < n; i++) {
+        let x = X[i][0] / 100, y = yT - X[i][1] / 100, z = 0; const s = onB[i] ? -1 : 1, mv = shift && shift(i); if (mv) { x += mv[0]; y += mv[1]; }
+        const lo = [0, 0, 0]; B.toArm(x, y, 0, lo); // 옷의 앞뒤 기준면: 몸통 중심에서 팔 중심으로 이어진다
+        const at = clamp(lo[1] / H, 0, .43), cz = lerp(-.01, B.J[2] + (at < .17 ? at / .17 * .002 : lerp(.002, .014, clamp((at - .17) / .17, 0, 1))), clamp((Math.abs(x) - B.J[0] + .03) / .05, 0, 1) * (gm.topo === 'sleeve' ? 1 : 0));
+        if (!isSeam[i]) { for (let q = .24; q > 0; q -= .008) if (B.dist(x, y, cz + s * q, this.shrink, this.shrink * ARM_THIN) < .006) { z = q; break; } z = cz + s * (z + .014); } else z = cz;
+        this.p[i * 3] = x; this.p[i * 3 + 1] = y; this.p[i * 3 + 2] = z;
+      }
+      // 구속 조건
+      const E = new Map(), d2 = (a, b) => Math.hypot(X[a][0] - X[b][0], X[a][1] - X[b][1]) / 100;
+      gm.tris.forEach(t => { for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], key = a < b ? a * 65536 + b : b * 65536 + a; const e = E.get(key); e ? e.o.push(c) : E.set(key, { a, b, o: [c] }); } });
+      const C = [], ringSet = new Set(); if (ringScale < 1) for (let i = 0; i + 1 < gm.ringEdges.length; i++) { const a = gm.ringEdges[i], b = gm.ringEdges[i + 1]; ringSet.add(a < b ? a * 65536 + b : b * 65536 + a); }
+      for (const [k, e] of E) {
+        C.push([e.a, e.b, d2(e.a, e.b) * (ringSet.has(k) ? ringScale : 1), 0]);
+        if (e.o.length === 2) {
+          const [c, d] = e.o; let D = d2(c, d);
+          if (isSeam[e.a] && isSeam[e.b] && gm.side && !(onF[c] === onF[d] && onB[c] === onB[d])) { // 봉제선 너머는 펼친 길이로
+            const A = X[e.a], Bp = X[e.b], ux = Bp[0] - A[0], uy = Bp[1] - A[1], l2 = ux * ux + uy * uy || 1, w = [X[d][0] - A[0], X[d][1] - A[1]], t = (w[0] * ux + w[1] * uy) / l2;
+            const r = [A[0] + 2 * t * ux - w[0], A[1] + 2 * t * uy - w[1]]; D = Math.hypot(r[0] - X[c][0], r[1] - X[c][1]) / 100;
+          }
+          C.push([c, d, D, 1]);
+        }
+      }
+      for (let i = C.length - 1; i > 0; i--) { const j = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * (i + 1) | 0; [C[i], C[j]] = [C[j], C[i]]; }
+      this.ci = new Uint32Array(C.length * 2); this.cl = new Float32Array(C.length); this.ck = new Uint8Array(C.length);
+      C.forEach((c, i) => { this.ci[i * 2] = c[0]; this.ci[i * 2 + 1] = c[1]; this.cl[i] = c[2]; this.ck[i] = c[3]; });
+      this.tri = new Uint32Array(gm.tris.flat()); this.normals();
+    }
+    wake() { this.asleep = false; this.still = 0; }
+    step(dt, sub) {
+      sub = sub || 10; const h = dt / sub, { p, q, v, n, ci, cl, ck, b } = this, F = this.fab, G1 = b.grid, G2 = b.agrid, lo = this._lo || (this._lo = [0, 0, 0]);
+      let E = 0;
+      for (let s = 0; s < sub; s++) {
+        this.t += h;
+        const fit = this.t < 1.1, gr = fit ? 0 : -9.8 * clamp((this.t - 1.1) / .4, 0, 1);
+        this.shrink = .036 * (1 - clamp(this.t / .9, 0, 1));
+        let dth = 0;
+        if (this.t > 1.6 && Math.abs(this.th - this.target) > 1e-3) { const d = clamp(this.target - this.th, -.9 * h, .9 * h); this.th += d; dth = d; b.setArm(this.th); }
+        const damp = Math.exp(-(fit ? 14 : F.damp) * h), wx = this.wind * (Math.sin(this.t * 1.7) + .5 * Math.sin(this.t * 4.1)), wz = this.wind * (1.1 + Math.sin(this.t * 2.3 + 1));
+        for (let i = 0; i < n; i++) {
+          const k = i * 3; let ax = 0, az = 0;
+          if (this.wind && !fit) { const w = Math.abs(this.nor[k + 2]) * .7 + .3, ph = Math.sin(p[k] * 6 + p[k + 1] * 5 - this.t * 5); ax = wx * w * F.drag * (1 + .5 * ph); az = -wz * w * F.drag * (1 + .6 * ph); }
+          let vx = (v[k] + ax * h) * damp, vy = (v[k + 1] + gr * h) * damp, vz = (v[k + 2] + az * h) * damp;
+          const V = Math.hypot(vx, vy, vz); if (V > 2.5) { vx *= 2.5 / V; vy *= 2.5 / V; vz *= 2.5 / V; }
+          q[k] = p[k]; q[k + 1] = p[k + 1]; q[k + 2] = p[k + 2]; p[k] += vx * h; p[k + 1] += vy * h; p[k + 2] += vz * h;
+        }
+        const as = F.stretch / (h * h) * 1e-1, ab = F.bend / (h * h) * 1e-1;
+        for (let c = 0, m = cl.length; c < m; c++) {
+          const i = ci[c * 2] * 3, j = ci[c * 2 + 1] * 3, dx = p[i] - p[j], dy = p[i + 1] - p[j + 1], dz = p[i + 2] - p[j + 2], L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9;
+          const l = (L - cl[c]) / (2 + (ck[c] ? ab : as)) / L, x = dx * l, y = dy * l, z = dz * l;
+          p[i] -= x; p[i + 1] -= y; p[i + 2] -= z; p[j] += x; p[j + 1] += y; p[j + 2] += z;
+        }
+        if (this.pinY !== null) for (const r of this.g.ring) p[r * 3 + 1] += (this.pinY - this.g.X2[r][1] / 100 - p[r * 3 + 1]) * .3;
+        const thB = this.thick - this.shrink, thA = this.thick - this.shrink * ARM_THIN;
+        for (let i = 0; i < n; i++) {
+          const k = i * 3;
+          for (let a = 0; a < 2; a++) {
+            let nx, ny, nz, d, mx = 0, my = 0; const th = a ? thA : thB;
+            if (a === 0) { if (!G1.q(p[k], p[k + 1], p[k + 2])) continue; const o = G1.out; d = o[0]; nx = o[1]; ny = o[2]; nz = o[3]; }
+            else {
+              const sd = b.toArm(p[k], p[k + 1], p[k + 2], lo); if (!G2.q(lo[0], lo[1], lo[2])) continue;
+              const o = G2.out; d = o[0]; nx = o[1] * b.c + o[2] * sd * b.s; ny = o[1] * sd * b.s - o[2] * b.c; nz = o[3];
+              if (dth && d < th) { mx = sd * (b.J[1] - p[k + 1]) * dth; my = (Math.abs(p[k]) - b.J[0]) * dth; }
+            }
+            if (d >= th) continue;
+            const push = Math.min(th - d, .01); p[k] += nx * push; p[k + 1] += ny * push; p[k + 2] += nz * push;
+            let tx = p[k] - q[k] - mx, ty = p[k + 1] - q[k + 1] - my, tz = p[k + 2] - q[k + 2]; const dn = tx * nx + ty * ny + tz * nz; tx -= dn * nx; ty -= dn * ny; tz -= dn * nz;
+            const T = Math.hypot(tx, ty, tz), fr = T < 1e-9 ? 0 : Math.min(1, F.fric * (push + 2e-5) / T); p[k] -= tx * fr; p[k + 1] -= ty * fr; p[k + 2] -= tz * fr;
+          }
+          if (p[k + 1] < .004) p[k + 1] = .004;
+        }
+        const ih = 1 / h; for (let k = 0; k < n * 3; k++) { v[k] = (p[k] - q[k]) * ih; E += v[k] * v[k]; }
+      }
+      this.energy = Math.sqrt(E / sub / n); this.normals();
+      if (this.t > 3 && !this.wind && Math.abs(this.th - this.target) < 2e-3) { this.still = this.energy < .045 ? this.still + dt : 0; if (this.still > .7 || this.t - (this.woke || 0) > 14) this.asleep = true; }
+    }
+    normals() {
+      const { tri, p, nor } = this; nor.fill(0);
+      for (let i = 0; i < tri.length; i += 3) {
+        const a = tri[i] * 3, b = tri[i + 1] * 3, c = tri[i + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+        const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+        for (const k of [a, b, c]) { nor[k] += x; nor[k + 1] += y; nor[k + 2] += z; }
+      }
+      for (let k = 0; k < nor.length; k += 3) { const L = Math.hypot(nor[k], nor[k + 1], nor[k + 2]) || 1; nor[k] /= L; nor[k + 1] /= L; nor[k + 2] /= L; }
+    }
+  }
+
+  /* ---------- 사진에서 옷 분리 ---------- */
+  function toLab(d, n) {
+    const L = new Float32Array(n * 3), lin = new Float32Array(256); for (let i = 0; i < 256; i++) { const c = i / 255; lin[i] = c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }
+    for (let i = 0; i < n; i++) {
+      const r = lin[d[i * 4]], g2 = lin[d[i * 4 + 1]], b = lin[d[i * 4 + 2]];
+      const l = Math.cbrt(.4122 * r + .5363 * g2 + .0514 * b), m = Math.cbrt(.2119 * r + .6807 * g2 + .1074 * b), s = Math.cbrt(.0883 * r + .2817 * g2 + .63 * b);
+      L[i * 3] = (.2104 * l + .7936 * m - .0041 * s) * 100; L[i * 3 + 1] = (1.978 * l - 2.4286 * m + .4506 * s) * 100; L[i * 3 + 2] = (.0259 * l + .7828 * m - .8087 * s) * 100;
+    }
+    return L;
+  }
+  function morph(m, w, h, r, grow) {
+    for (let it = 0; it < r; it++) { const s = m.slice(); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; const e = [x ? s[i - 1] : 0, x < w - 1 ? s[i + 1] : 0, y ? s[i - w] : 0, y < h - 1 ? s[i + w] : 0]; if (grow) { if (e[0] | e[1] | e[2] | e[3]) m[i] = 1; } else if (!(e[0] & e[1] & e[2] & e[3])) m[i] = 0; } }
+    return m;
+  }
+  function largest(m, w, h) {
+    const lab = new Int32Array(w * h), st = []; let best = 0, bn = 0, id = 0;
+    for (let i = 0; i < w * h; i++) if (m[i] && !lab[i]) {
+      id++; let c = 0; st.push(i); lab[i] = id;
+      while (st.length) { const j = st.pop(), x = j % w; c++; for (const k of [x ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w]) if (k >= 0 && k < w * h && m[k] && !lab[k]) { lab[k] = id; st.push(k); } }
+      if (c > bn) { bn = c; best = id; }
+    }
+    for (let i = 0; i < w * h; i++) m[i] = lab[i] === best && best ? 1 : 0; return bn;
+  }
+  // sens: -1..1 (클수록 배경을 더 지운다)
+  function segment(img, w, h, sens) {
+    const n = w * h, L = toLab(img, n), bw = Math.max(2, Math.round(Math.min(w, h) * .03)), S = [];
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (x < bw || y < bw || x >= w - bw || y >= h - bw) S.push(y * w + x);
+    let K = [0, .2, .4, .6, .8].map(t => { const i = S[(S.length * t) | 0] * 3; return [L[i], L[i + 1], L[i + 2]]; }), cnt;
+    const LW = .45, dd = (i, c) => LW * (L[i * 3] - c[0]) ** 2 + 2.2 * ((L[i * 3 + 1] - c[1]) ** 2 + (L[i * 3 + 2] - c[2]) ** 2);
+    for (let it = 0; it < 8; it++) { const a = K.map(() => [0, 0, 0, 0]); for (const i of S) { let b = 0, m = 1e9; K.forEach((c, k) => { const d = dd(i, c); if (d < m) { m = d; b = k; } }); a[b][0] += L[i * 3]; a[b][1] += L[i * 3 + 1]; a[b][2] += L[i * 3 + 2]; a[b][3]++; } K = a.map((c, k) => c[3] ? [c[0] / c[3], c[1] / c[3], c[2] / c[3]] : K[k]); cnt = a.map(c => c[3]); }
+    K = K.filter((_, k) => cnt[k] > S.length * .03);
+    const D = new Float32Array(n), hist = new Float32Array(64); let mx = 0;
+    for (let i = 0; i < n; i++) { let m = 1e9; for (const c of K) m = Math.min(m, dd(i, c)); D[i] = Math.sqrt(m); }
+    for (let i = 0; i < n; i++) { const b = Math.min(63, D[i] * 1.6 | 0); hist[b]++; mx = Math.max(mx, b); }
+    let sum = 0, tot = n, wB = 0, sB = 0, bv = -1, T = 6; for (let i = 0; i < 64; i++) sum += i * hist[i];
+    for (let i = 0; i < 64; i++) { wB += hist[i]; if (!wB || wB === tot) continue; sB += i * hist[i]; const a = sB / wB, b = (sum - sB) / (tot - wB), v = wB * (tot - wB) * (a - b) ** 2; if (v > bv) { bv = v; T = (i + 1) / 1.6; } }
+    let sd = 0; for (const i of S) sd += D[i]; sd /= S.length;
+    T = clamp(T * .62, sd * 1.8 + 1.2, 14) * Math.pow(2.2, sens || 0);
+    // 가장자리에서 시작해 배경만 번져 나간다(옷 안쪽의 비슷한 색은 보존)
+    const bg = new Uint8Array(n), st = []; for (const i of S) if (D[i] < T && !bg[i]) { bg[i] = 1; st.push(i); }
+    while (st.length) { const j = st.pop(), x = j % w; for (const k of [x ? j - 1 : -1, x < w - 1 ? j + 1 : -1, j - w, j + w]) if (k >= 0 && k < n && !bg[k] && D[k] < T) { bg[k] = 1; st.push(k); } }
+    const m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = 1 - bg[i];
+    for (let x = 0; x < w; x++) m[x] = m[(h - 1) * w + x] = 0; for (let y = 0; y < h; y++) m[y * w] = m[y * w + w - 1] = 0;
+    const r = Math.max(1, Math.round(w / 200)); morph(m, w, h, r, 0); largest(m, w, h); morph(m, w, h, r, 1);
+    let c = 0; for (let i = 0; i < n; i++) c += m[i];
+    return { mask: m, cover: c / n };
+  }
+  function contourOf(mask, w, h) {
+    const m = mask.slice(); largest(m, w, h); let s = -1; for (let i = 0; i < w * h; i++) if (m[i]) { s = i; break; } if (s < 0) return [];
+    const DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1], at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && m[y * w + x];
+    let x = s % w, y = s / w | 0, d = 0; const sx = x, sy = y, P = [];
+    for (let it = 0; it < 4 * (w + h) * 4; it++) { P.push([x, y]); let k = 0; for (; k < 8; k++) { const e = (d + 5 + k) % 8 /* 뒤쪽부터 시계방향 */; if (at(x + DX[e], y + DY[e])) { x += DX[e]; y += DY[e]; d = e; break; } } if (k === 8 || (x === sx && y === sy)) break; }
+    return P;
+  }
+  // 실루엣에서 기준점 자동 찾기
+  function landmarks(topo, mask, w, h, isBack) {
+    const m = mask.slice(); largest(m, w, h); const C = contourOf(m, w, h);
+    let x0 = w, x1 = 0, y0 = h, y1 = 0, sx = 0, c = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); sx += x; c++; }
+    if (c < 200) { x0 = w * .25; x1 = w * .75; y0 = h * .2; y1 = h * .85; sx = w / 2; c = 1; }
+    const cx = sx / c, W = x1 - x0, H = y1 - y0, lm = {}, run = y => { y = clamp(Math.round(y), 0, h - 1); let a = Math.round(cx); if (!m[y * w + a]) return null; let b = a; while (a > 0 && m[y * w + a - 1]) a--; while (b < w - 1 && m[y * w + b + 1]) b++; return [a, b]; };
+    const ex = f => C.length ? C.reduce((a, b) => f(b) > f(a) ? b : a).slice() : [cx, y0];
+    const quad = (A, B, dirL, three) => { // A→B 구간의 두 꼭짓점
+      let i = 0, j = 0, di = 1e9, dj = 1e9; C.forEach((p, k) => { const a = (p[0] - A[0]) ** 2 + (p[1] - A[1]) ** 2, b = (p[0] - B[0]) ** 2 + (p[1] - B[1]) ** 2; if (a < di) { di = a; i = k; } if (b < dj) { dj = b; j = k; } });
+      const n = C.length, S1 = [], f = (j - i + n) % n, r = (i - j + n) % n, best = (len, st) => { const s = []; for (let k = 0; k <= 70; k++) s.push(C[((i + st * Math.round(len * k / 70)) % n + n) % n]); return s; };
+      const s1 = best(f, 1), s2 = best(r, -1), mean = s => s.reduce((a, p) => a + p[0], 0) / s.length, s = (mean(s1) < mean(s2)) === dirL ? s1 : s2; let bv = -1, o = [s[23], s[46]];
+      if (three) { // 소매: 안쪽 끝, 바깥 끝, 어깨 굴곡까지 세 꼭짓점
+        const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+        for (let a = 2; a < 60; a += 2) for (let b = a + 2; b < 66; b += 2) { if (D(s[a], s[b]) > W * .3) continue; for (let c2 = b + 2; c2 < 70; c2 += 2) { const v = Math.abs(area([s[0], s[a], s[b], s[c2], s[70]])); if (v > bv) { bv = v; o = [s[a], s[b]]; } } }
+      } else for (let a = 1; a < 69; a++) for (let b = a + 2; b < 70; b++) { const v = Math.abs(area([s[0], s[a], s[b], s[70]])); if (v > bv) { bv = v; o = [s[a], s[b]]; } }
+      return o.map(p => p.slice());
+    };
+    if (topo === 'sleeve' || topo === 'vest') {
+      const mid = run(y0 + H * .72) || [cx - W * .25, cx + W * .25], mw = mid[1] - mid[0]; let yb = y1; for (; yb > y0 + H * .4; yb--) { const r = run(yb); if (r && r[1] - r[0] > mw * .55) break; }
+      const hr = run(yb - H * .012) || mid; lm.hemL = [hr[0], yb - H * .012]; lm.hemR = [hr[1], yb - H * .012];
+      let CW;
+      if (topo === 'sleeve') {
+        const pit = s => { let pr = null; for (let y = yb - H * .06; y > y0 + H * .1; y--) { const r = run(y); if (!r) continue; const e = r[s]; if (pr !== null && Math.abs(e - pr) > mw * .09) return [pr, y + 2]; pr = e; } return [mid[s], y0 + H * .36]; };
+        lm.armpitL = pit(0); lm.armpitR = pit(1);
+        // 한쪽만 찾았으면 다른 쪽 높이를 빌린다
+        if (Math.abs(lm.armpitL[1] - lm.armpitR[1]) > H * .15) { const y = Math.max(lm.armpitL[1], lm.armpitR[1]), r = run(y + 2) || mid; lm.armpitL = [r[0], y]; lm.armpitR = [r[1], y]; }
+        CW = lm.armpitR[0] - lm.armpitL[0];
+      } else { // 민소매: 어깨끈 바깥 끝을 찾고, 그 아래에서 가장 볼록한 곳을 겨드랑이로 본다
+        lm.shL = ex(p => -p[0] * .5 - p[1]); lm.shR = ex(p => p[0] * .5 - p[1]); CW = Math.max((lm.shR[0] - lm.shL[0]) * 1.2, W * .25);
+        for (const [n, sh, k] of [['armpitL', lm.shL, 0], ['armpitR', lm.shR, 1]]) {
+          const yq = Math.min(yb - 2, sh[1] + CW * .95), rq = run(yq) || mid, o = k ? 1 : -1; let b = -1e9, at = null;
+          for (let y = sh[1] + CW * .22; y < sh[1] + CW * .8 && y < yq; y++) { const r = run(y); if (!r) continue; const c = lerp(sh[0], rq[k], (y - sh[1]) / (yq - sh[1])), d = (r[k] - c) * o; if (d > b) { b = d; at = [r[k], y]; } }
+          lm[n] = at && b > CW * .015 ? at : [(run(sh[1] + CW * .5) || mid)[k], sh[1] + CW * .5];
+        }
+      }
+      const mx = topo === 'sleeve' ? (lm.armpitL[0] + lm.armpitR[0]) / 2 : (mid[0] + mid[1]) / 2, topAt = x => { x = Math.round(clamp(x, 0, w - 1)); for (let y = 0; y < h; y++) if (m[y * w + x]) return y; return y0; };
+      const nw = CW * (topo === 'vest' ? .2 : .19); lm.neckL = [mx - nw, topAt(mx - nw)]; lm.neckR = [mx + nw, topAt(mx + nw)];
+      lm.neckC = [mx, (lm.neckL[1] + lm.neckR[1]) / 2 + CW * (isBack ? .05 : .19)];
+      if (topo === 'sleeve') { [lm.cuffInL, lm.cuffOutL] = quad(lm.armpitL, lm.neckL, true, 1); [lm.cuffInR, lm.cuffOutR] = quad(lm.armpitR, lm.neckR, false, 1); }
+    } else {
+      const tl = ex(p => -p[0] * .6 - p[1] * 1.4), tr = ex(p => p[0] * .6 - p[1] * 1.4), bl = ex(p => p[1] * 1.4 - p[0] * .6), br = ex(p => p[1] * 1.4 + p[0] * .6); lm.waistL = tl; lm.waistR = tr;
+      if (topo === 'skirt') { lm.hemL = bl; lm.hemR = br; }
+      else {
+        lm.outL = bl; lm.outR = br; const yy = Math.round(Math.min(bl[1], br[1]) - H * .03), row = x => m[yy * w + x]; let a = Math.round(bl[0]), b = Math.round(br[0]);
+        while (a < w - 1 && !row(a)) a++; while (a < cx && row(a + 1)) a++; while (b > 0 && !row(b)) b--; while (b > cx && row(b - 1)) b--;
+        lm.inL = [a, bl[1]]; lm.inR = [b, br[1]]; if (b - a < 4) { lm.inL[0] = cx - 4; lm.inR[0] = cx + 4; }
+        const gx = Math.round((a + b) / 2); let y = yy; while (y > y0 + H * .15 && !m[y * w + gx]) y--; lm.crotch = [gx, y < yy - 5 ? y : y0 + H * .36];
+      }
+    }
+    return lm;
+  }
+
+  /* ---------- 내보내기 ---------- */
+  // meshes: [{name,pos,nor,uv|null,idx,color,img:{bytes(jpg)}|null}]
+  function glb(meshes) {
+    const bv = [], acc = [], ms = [], nodes = [], mats = [], imgs = [], tex = [], parts = []; let off = 0;
+    const add = (u8, target) => { const pad = (4 - u8.length % 4) % 4; bv.push(Object.assign({ buffer: 0, byteOffset: off, byteLength: u8.length }, target ? { target } : {})); parts.push(u8, new Uint8Array(pad)); off += u8.length + pad; return bv.length - 1; };
+    const U = a => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+    meshes.forEach((m, i) => {
+      const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let k = 0; k < m.pos.length; k++) { mn[k % 3] = Math.min(mn[k % 3], m.pos[k]); mx[k % 3] = Math.max(mx[k % 3], m.pos[k]); }
+      const A = {}, a = (arr, ct, n, type, t, ex) => { acc.push(Object.assign({ bufferView: add(U(arr), t), componentType: ct, count: n, type }, ex)); return acc.length - 1; };
+      A.POSITION = a(m.pos, 5126, m.pos.length / 3, 'VEC3', 34962, { min: mn, max: mx }); A.NORMAL = a(m.nor, 5126, m.nor.length / 3, 'VEC3', 34962); if (m.uv) A.TEXCOORD_0 = a(m.uv, 5126, m.uv.length / 2, 'VEC2', 34962);
+      const ix = a(m.idx, 5125, m.idx.length, 'SCALAR', 34963), pbr = { metallicFactor: 0, roughnessFactor: .85 };
+      if (m.img) { imgs.push({ bufferView: add(m.img), mimeType: 'image/jpeg' }); tex.push({ source: imgs.length - 1, sampler: 0 }); pbr.baseColorTexture = { index: tex.length - 1 }; } else pbr.baseColorFactor = [...m.color, 1];
+      mats.push({ name: m.name, pbrMetallicRoughness: pbr, doubleSided: !!m.uv }); ms.push({ name: m.name, primitives: [{ attributes: A, indices: ix, material: i }] }); nodes.push({ name: m.name, mesh: i });
+    });
+    const J = { asset: { version: '2.0', generator: 'garment-studio' }, scene: 0, scenes: [{ nodes: nodes.map((_, i) => i) }], nodes, meshes: ms, materials: mats, accessors: acc, bufferViews: bv, buffers: [{ byteLength: off }] };
+    if (imgs.length) { J.images = imgs; J.textures = tex; J.samplers = [{ magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071 }]; }
+    let js = new TextEncoder().encode(JSON.stringify(J)); const jp = (4 - js.length % 4) % 4, tot = 12 + 8 + js.length + jp + 8 + off, out = new Uint8Array(tot), dv = new DataView(out.buffer);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, tot, true); dv.setUint32(12, js.length + jp, true); dv.setUint32(16, 0x4E4F534A, true); out.set(js, 20); out.fill(32, 20 + js.length, 20 + js.length + jp);
+    let o = 20 + js.length + jp; dv.setUint32(o, off, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+  }
+  const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return u => { let c = ~0; for (let i = 0; i < u.length; i++) c = t[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }; })();
+  function usdz(meshes) {
+    const f = n => (+n.toFixed(5)).toString(), v3 = a => { const o = []; for (let i = 0; i < a.length; i += 3) o.push(`(${f(a[i])}, ${f(a[i + 1])}, ${f(a[i + 2])})`); return o.join(', '); }, files = []; let s = '#usda 1.0\n(\n    defaultPrim = "Root"\n    metersPerUnit = 1\n    upAxis = "Y"\n)\n\ndef Xform "Root"\n{\n', mt = 'def Scope "Materials"\n{\n';
+    meshes.forEach((m, i) => {
+      const uv = []; if (m.uv) for (let k = 0; k < m.uv.length; k += 2) uv.push(`(${f(m.uv[k])}, ${f(1 - m.uv[k + 1])})`);
+      s += `def Mesh "M${i}" (\n    prepend apiSchemas = ["MaterialBindingAPI"]\n)\n{\n    uniform bool doubleSided = ${m.uv ? 1 : 0}\n    int[] faceVertexCounts = [${Array(m.idx.length / 3).fill(3).join(', ')}]\n    int[] faceVertexIndices = [${Array.from(m.idx).join(', ')}]\n    point3f[] points = [${v3(m.pos)}]\n    normal3f[] normals = [${v3(m.nor)}] (\n        interpolation = "vertex"\n    )\n${m.uv ? `    texCoord2f[] primvars:st = [${uv.join(', ')}] (\n        interpolation = "vertex"\n    )\n` : ''}    uniform token subdivisionScheme = "none"\n    rel material:binding = </Root/Materials/Mat${i}>\n}\n`;
+      const P = `/Root/Materials/Mat${i}`;
+      mt += `def Material "Mat${i}"\n{\n    token outputs:surface.connect = <${P}/S.outputs:surface>\n    def Shader "S"\n    {\n        uniform token info:id = "UsdPreviewSurface"\n        color3f inputs:diffuseColor${m.img ? `.connect = <${P}/T.outputs:rgb>` : ` = (${m.color.join(', ')})`}\n        float inputs:roughness = 0.85\n        float inputs:metallic = 0\n        token outputs:surface\n    }\n` + (m.img ? `    def Shader "R"\n    {\n        uniform token info:id = "UsdPrimvarReader_float2"\n        token inputs:varname = "st"\n        float2 outputs:result\n    }\n    def Shader "T"\n    {\n        uniform token info:id = "UsdUVTexture"\n        asset inputs:file = @tex${i}.jpg@\n        float2 inputs:st.connect = <${P}/R.outputs:result>\n        token inputs:sourceColorSpace = "sRGB"\n        token inputs:wrapS = "clamp"\n        token inputs:wrapT = "clamp"\n        float3 outputs:rgb\n    }\n` : '') + '}\n';
+      if (m.img) files.push([`tex${i}.jpg`, m.img]);
+    });
+    files.unshift(['model.usda', new TextEncoder().encode(s + mt + '}\n}\n')]);
+    return zip(files);
+  }
+  // 압축 없이 묶고 데이터 시작을 64바이트에 맞춘다(USDZ 규격)
+  function zip(files) {
+    const out = [], cd = []; let off = 0; const H = n => { const u = new Uint8Array(n); return [u, new DataView(u.buffer)]; };
+    for (const [name, data] of files) {
+      const nb = new TextEncoder().encode(name), crc = CRC(data); let ex = (64 - (off + 30 + nb.length) % 64) % 64; if (ex && ex < 4) ex += 64; const [u, d] = H(30 + nb.length + ex);
+      d.setUint32(0, 0x04034b50, true); d.setUint16(4, 20, true); d.setUint16(12, 33, true); d.setUint32(14, crc, true); d.setUint32(18, data.length, true); d.setUint32(22, data.length, true); d.setUint16(26, nb.length, true); d.setUint16(28, ex, true); u.set(nb, 30); if (ex) { d.setUint16(30 + nb.length, 0x1986, true); d.setUint16(32 + nb.length, ex - 4, true); }
+      const [c, e] = H(46 + nb.length); e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(14, 33, true); e.setUint32(16, crc, true); e.setUint32(20, data.length, true); e.setUint32(24, data.length, true); e.setUint16(28, nb.length, true); e.setUint32(42, off, true); c.set(nb, 46); cd.push(c); out.push(u, data); off += u.length + data.length;
+    }
+    const cs = cd.reduce((a, b) => a + b.length, 0), [z, d] = H(22); d.setUint32(0, 0x06054b50, true); d.setUint16(8, files.length, true); d.setUint16(10, files.length, true); d.setUint32(12, cs, true); d.setUint32(16, off, true);
+    const all = [...out, ...cd, z], R = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let o = 0; for (const a of all) { R.set(a, o); o += a.length; } return R;
+  }
+
+  g.GE = { clamp, lerp, Body, Sim, FABRIC, TOPO, trace, buildGarment, segment, contourOf, landmarks, neckCurve, glb, usdz, zip };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><script>
+/* WebGL2 화면 출력: 그림자, 옷감 질감, 배경. 외부 라이브러리 없음. */
+(function (g) {
+  'use strict';
+  const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+  const persp = (fy, as, n, f) => { const t = 1 / Math.tan(fy / 2); return new Float32Array([t / as, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); };
+  const ortho = (w, h, n, f) => new Float32Array([1 / w, 0, 0, 0, 0, 1 / h, 0, 0, 0, 0, -2 / (f - n), 0, 0, 0, -(f + n) / (f - n), 1]);
+  const nrm = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const look = (e, c) => { const z = nrm([e[0] - c[0], e[1] - c[1], e[2] - c[2]]), x = nrm(crs([0, 1, 0], z)), y = crs(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]); };
+  const VS = `#version 300 es
+layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 uv;
+uniform mat4 V,L; uniform float ins; out vec3 N,P,U; out vec4 S;
+void main(){ vec3 q=p-n*ins; N=n; P=q; U=uv; S=L*vec4(q+n*.004,1.); gl_Position=V*vec4(q,1.); }`;
+  const FS = `#version 300 es
+precision highp float; precision highp sampler2DShadow;
+in vec3 N,P,U; in vec4 S; out vec4 o;
+uniform sampler2D T,B; uniform float relief; uniform sampler2DShadow D; uniform vec3 eye,col,ld,bg; uniform int mode; uniform float sheen,gloss,warm;
+float sh(){ vec3 c=S.xyz/S.w*.5+.5; if(c.x<0.||c.y<0.||c.x>1.||c.y>1.) return 1.; float s=0.; for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++) s+=texture(D,vec3(c.xy+vec2(i,j)*1.6/1024.,c.z-.0022)); return s/9.; }
+void main(){
+  float s=sh();
+  if(mode==2){ float r=length(P.xz); float a=(1.-s)*.42*smoothstep(1.5,.3,r); a+=.28*exp(-r*r*18.)*(1.-a); o=vec4(bg*.12,a); return; }
+  vec3 n=normalize(N), v=normalize(eye-P); bool back=mode==1&&!gl_FrontFacing; if(back) n=-n; if(mode==0&&dot(n,v)<0.) n=normalize(n-1.02*dot(n,v)*v);
+  vec3 c=col; float in_=1.;
+  if(mode==1){ c=pow(texture(T,vec2((U.x+U.z)*.5,U.y)).rgb,vec3(2.2)); if(back){ c=mix(c,vec3(dot(c,vec3(.3,.6,.1))),.25)*.62; in_=.7; } }
+  if(mode==1&&relief>0.){ vec2 q=vec2((U.x+U.z)*.5,U.y), qx=dFdx(q), qy=dFdy(q); float h0=texture(B,q).r; vec3 px=dFdx(P), py=dFdy(P), r1=cross(py,n), r2=cross(n,px); float det=dot(px,r1);
+    vec3 gd=sign(det)*((texture(B,q+qx).r-h0)*r1+(texture(B,q+qy).r-h0)*r2); n=normalize(abs(det)*n-relief*gd); }
+  float d=dot(n,ld), key=clamp((d+.25)/1.25,0.,1.); key*=mix(1.,s,smoothstep(-.1,.25,d)*.8);
+  float fill=clamp(dot(n,normalize(cross(vec3(0.,1.,0.),ld)*-1.+vec3(0.,.3,0.)))*.5+.5,0.,1.), sky=n.y*.5+.5;
+  vec3 kc=mix(vec3(1.),vec3(1.1,1.,.86),warm);
+  vec3 lit=kc*key*.72+vec3(.2,.21,.225)*fill+mix(vec3(.17,.16,.15),vec3(.3,.31,.33),sky)*in_;
+  float f=pow(1.-clamp(dot(n,v),0.,1.),3.); vec3 h=normalize(ld+v); float sp=pow(max(dot(n,h),0.),mode==1?mix(12.,60.,gloss):28.)*(mode==1?gloss*.5:.05)*s;
+  vec3 r=c*lit+(c*.6+.12)*f*sheen+sp*kc; o=vec4(pow(clamp(r,0.,1.),vec3(1./2.2)),1.);
+}`;
+  const DV = `#version 300 es
+layout(location=0) in vec3 p; uniform mat4 L; void main(){ gl_Position=L*vec4(p,1.); }`, DF = `#version 300 es
+precision mediump float; void main(){}`;
+
+  class View {
+    constructor(cv) {
+      this.cv = cv; const gl = this.gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: false }); if (!gl) throw new Error('webgl2');
+      const pr = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+      this.main = pr(VS, FS); this.dep = pr(DV, DF);
+      this.dt = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.dt); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 1024, 1024);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      this.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.dt, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      this.m = {}; this.tex = null; this.tx = this.tz = 0; this.btex = null; this.hasB = false; this.maxTex = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.yaw = .35; this.pitch = .06; this.zoom = 1; this.ty = 1; this.H = 1.68; this.bg = [.81, .79, .76]; this.floor = true; this.sheen = .25; this.gloss = .05; this.warm = .2; this.skin = [.72, .66, .6]; this.showBody = true;
+      this.mesh('floor', new Float32Array([-2, 0, -2, 2, 0, -2, 2, 0, 2, -2, 0, 2]), new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), null, new Uint32Array([0, 2, 1, 0, 3, 2]));
+    }
+    mesh(k, pos, nor, uv, idx) {
+      const gl = this.gl; let m = this.m[k]; if (m) { gl.deleteVertexArray(m.va); m.b.forEach(b => gl.deleteBuffer(b)); }
+      m = this.m[k] = { va: gl.createVertexArray(), b: [], n: idx.length }; gl.bindVertexArray(m.va);
+      [pos, nor, uv].forEach((a, i) => { if (!a) return; const b = gl.createBuffer(); m.b.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0); });
+      const e = gl.createBuffer(); m.b.push(e); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
+    }
+    upd(k, pos, nor) { const gl = this.gl, m = this.m[k]; [pos, nor].forEach((a, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, m.b[i]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a); }); }
+    texture(cv) {
+      const gl = this.gl; if (!this.tex) this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D);
+      for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v);
+      const x = gl.getExtension('EXT_texture_filter_anisotropic'); if (x) gl.texParameteri(gl.TEXTURE_2D, x.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    }
+    bump(cv) { // 높이 지도: 디테일의 입체감
+      const gl = this.gl; this.hasB = !!cv; if (!cv) return; if (!this.btex) this.btex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.btex); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
+      for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v);
+    }
+    project(p) { const V = this.V, w = V[3] * p[0] + V[7] * p[1] + V[11] * p[2] + V[15]; return [(V[0] * p[0] + V[4] * p[1] + V[8] * p[2] + V[12]) / w * .5 + .5, .5 - (V[1] * p[0] + V[5] * p[1] + V[9] * p[2] + V[13]) / w * .5]; }
+    resize(w, h) { if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } }
+    draw(clear) { // clear: 투명 배경으로 저장할 때
+      const gl = this.gl, w = this.cv.width, h = this.cv.height, H = this.H, ly = this.yaw + .62, ld = nrm([Math.sin(ly), .8, Math.cos(ly)]),
+      c = [0, H * .5, 0], L = mul(ortho(1.15, 1.15, .1, 5), look([c[0] + ld[0] * 2.5, c[1] + ld[1] * 2.5, c[2] + ld[2] * 2.5], c));
+      const solids = this.showBody ? ['body', 'armL', 'armR', 'cloth'] : ['cloth'];
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(this.dep.p); gl.uniformMatrix4fv(this.dep.u.L, false, L);
+      for (const k of solids) { const m = this.m[k]; if (m) { gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); } }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(...(clear ? [0, 0, 0, 0] : [...this.bg, 1])); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const fov = .46, as = w / h, fit = Math.max(1, .62 / as), D = H * 2.35 * fit / this.zoom, cp = Math.cos(this.pitch), t = [this.tx, this.ty, this.tz];
+      const eye = [this.tx + Math.sin(this.yaw) * cp * D, this.ty + Math.sin(this.pitch) * D, this.tz + Math.cos(this.yaw) * cp * D], V = mul(persp(fov, as, .05, 20), look(eye, t)), u = this.main.u;
+      this.V = V; this.eye = eye; gl.useProgram(this.main.p); gl.uniformMatrix4fv(u.V, false, V); gl.uniformMatrix4fv(u.L, false, L); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.ld, ld); gl.uniform3fv(u.bg, this.bg); gl.uniform1f(u.warm, this.warm);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.dt); gl.uniform1i(u.D, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(u.T, 0); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.btex || this.tex); gl.uniform1i(u.B, 2); gl.uniform1f(u.relief, this.hasB ? .0045 : 0); gl.activeTexture(gl.TEXTURE0);
+      const go = (k, mode) => { const m = this.m[k]; if (!m) return; gl.uniform1i(u.mode, mode); gl.bindVertexArray(m.va); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
+      gl.uniform3fv(u.col, this.skin); gl.uniform1f(u.ins, .0025); gl.uniform1f(u.sheen, .1); gl.uniform1f(u.gloss, 0);
+      if (this.showBody) for (const k of ['body', 'armL', 'armR']) go(k, 0);
+      gl.uniform1f(u.ins, 0); gl.uniform1f(u.sheen, this.sheen); gl.uniform1f(u.gloss, this.gloss); if (this.tex) go('cloth', 1);
+      if (this.floor && !clear) { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); go('floor', 2); gl.disable(gl.BLEND); }
+      gl.bindVertexArray(null);
+    }
+  }
+  g.View = View;
+})(window);
+
+</script><script>
+{
+  'use strict';
+  const $ = i => document.getElementById(i), G = window.GE, on = (e, t, f) => (typeof e === 'string' ? $(e) : e).addEventListener(t, f);
+  const TYPES = [
+    { id: 'tee', n: '반팔 티셔츠', topo: 'sleeve', w: 52, l: 68, fab: 'cotton' }, { id: 'long', n: '긴팔·니트', topo: 'sleeve', w: 54, l: 66, fab: 'knit' },
+    { id: 'shirt', n: '셔츠·블라우스', topo: 'sleeve', w: 54, l: 72, fab: 'cotton' }, { id: 'outer', n: '재킷·아우터', topo: 'sleeve', w: 57, l: 72, fab: 'denim' },
+    { id: 'vest', n: '민소매', topo: 'vest', w: 46, l: 62, fab: 'cotton' }, { id: 'dress', n: '소매 원피스', topo: 'sleeve', w: 48, l: 108, fab: 'silk' },
+    { id: 'sdress', n: '민소매 원피스', topo: 'vest', w: 45, l: 105, fab: 'silk' }, { id: 'skirt', n: '스커트', topo: 'skirt', w: 34, l: 62, fab: 'cotton' }, { id: 'pants', n: '바지', topo: 'pants', w: 37, l: 100, fab: 'denim' }];
+  const PRE = [{ n: '여성 표준', sex: 'f', height: 165, chest: 86, waist: 69, hip: 92, shoulder: 39 }, { n: '여성 모델', sex: 'f', height: 174, chest: 83, waist: 61, hip: 89, shoulder: 39 }, { n: '여성 플러스', sex: 'f', height: 164, chest: 104, waist: 90, hip: 108, shoulder: 42 }, { n: '남성 표준', sex: 'm', height: 174, chest: 97, waist: 83, hip: 96, shoulder: 45 }, { n: '남성 모델', sex: 'm', height: 186, chest: 98, waist: 77, hip: 95, shoulder: 47 }];
+  const BG = [['스튜디오', [.81, .79, .76]], ['흰색', [1, 1, 1]], ['검정', [.07, .065, .06]], ['베이지', [.9, .83, .73]], ['하늘', [.68, .79, .88]], ['크로마 그린', [0, .694, .251]]];
+  const TINT = [null, '#f2efe8', '#1c1b1a', '#24395f', '#8b1e2d', '#d9b48a', '#4f5f43', '#e7a7b4'];
+  const st = { type: TYPES[0], sides: { f: null, b: null }, w: 52, l: 68, sym: true, vneck: false, straight: false, fab: 'cotton', tint: null, body: { ...PRE[0] }, bg: 0, asp: '169', dirty: false, tex: false, fine: false, details: [], sl: {}, slit: { L: 0, R: 0 } };
+  let lite = false; try { lite = localStorage.getItem('gs-lite') === '1'; } catch (_) { }
+  const setLite = v => { try { localStorage.setItem('gs-lite', v ? '1' : '0'); return true; } catch (_) { return false; } };
+  let view, body, sim, gm, atlas, atlas0, cell, tab = 3, spin = false, recording = false, side = 'f', tool = 'pt', hist = [], rPos, rNor, frames = [], pick = 'f', ref = true;
+
+  const press = (el, v) => el.setAttribute('aria-pressed', !!v), group = (els, el) => els.forEach(e => press(e, e === el));
+  let tT; const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(tT); tT = setTimeout(() => $('toast').hidden = true, 3600); };
+  const busy = (m, v) => { $('busy').hidden = !m; if (m) { $('busyT').textContent = m; v == null ? $('busyP').removeAttribute('value') : $('busyP').value = v; } }, tick = () => new Promise(r => setTimeout(r, 30));
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+
+  /* ---------- 사진 준비 ---------- */
+  const MW = 560;
+  function makeSide(src, w, h, isB) {
+    const k = Math.min(1, (lite ? 1500 : 2400) / Math.max(w, h)), c = mk(w * k, h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    const s = { cv: c, isB, mk: MW / Math.max(c.width, c.height), sens: 0 }; s.mw = Math.round(c.width * s.mk); s.mh = Math.round(c.height * s.mk); reseg(s); relm(s); return s;
+  }
+  function reseg(s) {
+    const c = mk(s.mw, s.mh), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(s.cv, 0, 0, s.mw, s.mh);
+    const r = G.segment(x.getImageData(0, 0, s.mw, s.mh).data, s.mw, s.mh, s.sens); s.mask = r.mask; s.cover = r.cover; recon(s);
+  }
+  function recon(s) { s.ct = G.contourOf(s.mask, s.mw, s.mh).map(p => [(p[0] + .5) / s.mk, (p[1] + .5) / s.mk]); s.tint = null; }
+  function relm(s) { const l = G.landmarks(st.type.topo, s.mask, s.mw, s.mh, s.isB); for (const k in l) l[k] = [(l[k][0] + .5) / s.mk, (l[k][1] + .5) / s.mk]; s.lm = l; }
+  function setSide(k, s) { st.sides[k] = s; st.dirty = true; hist = []; slots(); if (s.cover < .04 || s.cover > .85) toast('배경과 옷이 잘 나뉘지 않았습니다. 보정에서 확인하세요.'); }
+  async function photo(file, k) {
+    if (!file) return; busy('옷과 배경을 나누는 중'); await tick(); const url = URL.createObjectURL(file);
+    try { const im = new Image(); im.src = url; await im.decode(); if (st.sample) { st.sides = { f: null, b: null }; st.sample = false; st.details = []; st.sl = {}; noSlit(); } setSide(k, makeSide(im, im.naturalWidth, im.naturalHeight, k === 'b')); go(1); }
+    catch (e) { toast('이 사진 형식은 열 수 없습니다. JPG나 PNG로 다시 시도하세요.'); } finally { URL.revokeObjectURL(url); busy(); }
+  }
+  for (const [q, k] of [['inF', 'f'], ['inFa', 'f'], ['inFc', 'f'], ['inB', 'b'], ['inBa', 'b'], ['inBc', 'b']]) on(q, 'change', e => { photo(e.target.files[0], k); e.target.value = ''; });
+  const noSlit = () => { st.slit = { L: 0, R: 0 }; $('slL').value = $('slR').value = 0; };
+  function slots() {
+    for (const [k, id] of [['l', 'stL'], ['r', 'stR']]) $(id).textContent = st.sl[k] ? (st.sl[k].on ? '넣음' : '넣음(꺼짐)') : '';
+    for (const [k, id, n] of [['f', 'slF', '앞면'], ['b', 'slB', '뒷면']]) {
+      const el = $(id), s = st.sides[k]; el.querySelector('canvas')?.remove(); el.classList.toggle('has', !!s); el.querySelector('span').innerHTML = s ? n + ' 바꾸기' : n + ' 사진<small>' + (k === 'b' ? '없으면 앞면 색으로 채움' : '눌러서 촬영·선택') + '</small>';
+      if (s) { const q = Math.min(1, 700 / Math.max(s.cv.width, s.cv.height)), c = mk(s.cv.width * q, s.cv.height * q); c.getContext('2d').drawImage(s.cv, 0, 0, c.width, c.height); el.prepend(c); }
+    }
+    $('toFix').disabled = !st.sides.f; $('sdB').disabled = !st.sides.b;
+  }
+
+  /* ---------- 영상에서 앞뒤 장면 찾기 ---------- */
+  for (const q of ['inV', 'inVc']) on(q, 'change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return; const url = URL.createObjectURL(f), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    const ev = (n, ms) => new Promise((r, j) => { const t = setTimeout(() => j(new Error(n)), ms); v.addEventListener(n, () => { clearTimeout(t); r(); }, { once: true }); v.addEventListener('error', () => { clearTimeout(t); j(new Error('error')); }, { once: true }); });
+    busy('영상을 여는 중');
+    try {
+      const w = ev('loadedmetadata', 15000); v.load(); await w; try { await v.play(); v.pause(); } catch (_) { }
+      let D = v.duration; if (!isFinite(D)) { const q = ev('seeked', 8000); v.currentTime = 1e6; await q; D = v.currentTime; }
+      const N = Math.max(8, Math.min(28, Math.round(D * 2.5))); frames = [];
+      for (let i = 0; i < N; i++) {
+        busy('장면 고르는 중', i / N); const t = Math.min(D - .05, D * (i + .5) / N), q = ev('seeked', 8000); v.currentTime = Math.max(0, t); await q; await new Promise(r => setTimeout(r, 40));
+        const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight)), c = mk(v.videoWidth * k, v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        const m = 240 / Math.max(c.width, c.height), s = mk(c.width * m, c.height * m), x = s.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, s.width, s.height); const d = x.getImageData(0, 0, s.width, s.height).data;
+        const g = G.segment(d, s.width, s.height, 0); let a = s.width, b = 0, sharp = 0, cn = 1; for (let y = 1; y < s.height - 1; y++) for (let u = 1; u < s.width - 1; u++) { const j = y * s.width + u; if (g.mask[j]) { a = Math.min(a, u); b = Math.max(b, u); sharp += Math.abs(4 * d[j * 4 + 1] - d[j * 4 - 3] - d[j * 4 + 5] - d[(j - s.width) * 4 + 1] - d[(j + s.width) * 4 + 1]); cn++; } }
+        const th = await new Promise(r => s.toBlob(r, 'image/jpeg', .7)); frames.push({ blob: await new Promise(r => c.toBlob(r, 'image/jpeg', .93)), url: URL.createObjectURL(th), w: Math.max(0, b - a) / s.width, sharp: sharp / cn });
+      }
+      // 폭이 가장 넓게 보이는 장면이 정면 또는 뒷면이다. 흐린 장면은 감점
+      const ms = Math.max(...frames.map(f => f.sharp)) || 1, sc = frames.map(f => f.w * (.7 + .3 * f.sharp / ms)); const F0 = sc.slice(0, Math.ceil(N * .3)), fi = F0.indexOf(Math.max(...F0)); let bi = -1, bv = -1;
+      sc.forEach((s, i) => { const d = Math.abs(i - fi) / N; if (d > .25 && d < .8) { const q = s - Math.abs(d - .5) * .25; if (q > bv) { bv = q; bi = i; } } });
+      const half = bi < 0 ? 0 : bi - fi, thin = m => { let b = -1, v = 1e9; for (let i = Math.round(m - N * .1); i <= m + N * .1; i++) { const j = ((i % N) + N) % N, q = frames[j].w + Math.abs(i - m) / N * .3; if (frames[j].w > .02 && q < v) { v = q; b = j; } } return b; };
+      frames.f = fi; frames.b = bi; const li = half ? thin(fi + half / 2) : -1, ri = half ? thin(bi + (N - half) / 2) : -1; if (st.sample) { st.details = []; noSlit(); } st.sl = {}; st.sample = false; st.sides = { f: null, b: null }; await useFrame('f', fi); if (bi >= 0) await useFrame('b', bi); if (li >= 0) await useFrame('l', li); if (ri >= 0) await useFrame('r', ri); film(); go(1); toast(st.type.topo === 'sleeve' ? '네 방향을 골랐습니다. 소매가 옆선을 가려 옆면은 꺼 두었습니다.' : '앞, 뒤, 양옆 장면을 골랐습니다. 다르면 아래에서 바꾸세요.');
+    } catch (err) { toast('영상을 읽지 못했습니다. 짧게 다시 찍거나 사진으로 올려 주세요.'); } finally { URL.revokeObjectURL(url); busy(); }
+  });
+  async function useFrame(k, i) { const u = URL.createObjectURL(frames[i].blob), im = new Image(); im.src = u; await im.decode(); frames[k] = i; if (k === 'l' || k === 'r') setFlank(k, im, im.naturalWidth, im.naturalHeight, true); else setSide(k, makeSide(im, im.naturalWidth, im.naturalHeight, k === 'b')); URL.revokeObjectURL(u); }
+  function film() {
+    $('vid').hidden = !frames.length; $('film').replaceChildren(...frames.map((f, i) => { const b = document.createElement('button'), im = new Image(); im.src = f.url; im.alt = `장면 ${i + 1}`; b.append(im); const n = frames.f === i ? '앞' : frames.b === i ? '뒤' : frames.l === i ? '왼옆' : frames.r === i ? '오른옆' : ''; if (n) { b.className = 'on'; const t = document.createElement('b'); t.textContent = n; b.append(t); } b.onclick = async () => { busy('장면 바꾸는 중'); await tick(); try { await useFrame(pick, i); } finally { busy(); } film(); }; return b; }));
+  }
+  for (const [i, k] of [['pkF', 'f'], ['pkB', 'b'], ['pkL', 'l'], ['pkR', 'r']]) on(i, 'click', () => { pick = k; group(['pkF', 'pkB', 'pkL', 'pkR'].map($), $(i)); });
+
+  /* ---------- 예시 옷 ---------- */
+  function sample(back) {
+    const c = mk(1000, 1120), x = c.getContext('2d'); let g = x.createLinearGradient(0, 0, 0, 1120); g.addColorStop(0, '#a79f95'); g.addColorStop(1, '#978f85'); x.fillStyle = g; x.fillRect(0, 0, 1000, 1120);
+    x.strokeStyle = '#3b332b'; x.lineWidth = 7; x.beginPath(); x.moveTo(500, 150); x.lineTo(500, 95); x.arc(520, 95, 20, Math.PI, 0); x.stroke();
+    const p = new Path2D(); p.moveTo(400, 168); p.quadraticCurveTo(500, back ? 196 : 200, 600, 168); p.bezierCurveTo(660, 184, 730, 205, 765, 232); p.lineTo(905, 440); p.lineTo(782, 512); p.lineTo(716, 428); p.bezierCurveTo(712, 640, 722, 820, 730, 990); p.quadraticCurveTo(500, 1012, 270, 990); p.bezierCurveTo(278, 820, 288, 640, 284, 428); p.lineTo(218, 512); p.lineTo(95, 440); p.lineTo(235, 232); p.bezierCurveTo(270, 205, 340, 184, 400, 168); p.closePath();
+    x.save(); x.clip(p); x.fillStyle = '#f3efe6'; x.fillRect(0, 0, 1000, 1120); x.fillStyle = '#1f49b6'; for (let y = 300; y < 960; y += 62) x.fillRect(250, y, 500, 26);
+    for (const s of [-1, 1]) { x.save(); x.translate(500 + s * 262, 232); x.rotate(-s * .98 + (s > 0 ? Math.PI : 0) * 0); for (let d = 70; d < 210; d += 62) x.fillRect(-150, d, 300, 26); x.restore(); }
+    if (!back) { x.fillStyle = '#d3122a'; x.fillRect(560, 405, 92, 104); x.fillStyle = '#b00d21'; x.fillRect(560, 405, 92, 14); x.fillStyle = '#ddd6c8'; x.beginPath(); x.ellipse(500, 170, 98, 26, 0, 0, 7); x.fill(); x.strokeStyle = '#1f49b6'; x.lineWidth = 16; x.beginPath(); x.moveTo(400, 166); x.bezierCurveTo(420, 285, 580, 285, 600, 166); x.stroke(); }
+    else { x.fillStyle = '#d3122a'; x.font = '700 74px sans-serif'; x.textAlign = 'center'; x.fillRect(420, 250, 160, 34); x.strokeStyle = '#1f49b6'; x.lineWidth = 16; x.beginPath(); x.moveTo(400, 166); x.quadraticCurveTo(500, 200, 600, 166); x.stroke(); }
+    x.restore(); return c;
+  }
+  function loadSample() { st.sl = {}; noSlit(); setType(TYPES[0]); st.sides.f = makeSide(sample(false), 1000, 1120, false); st.sides.b = makeSide(sample(true), 1000, 1120, true); for (const s of [st.sides.f, st.sides.b]) s.lm.neckC = [500, s.isB ? 192 : 262]; frames = []; film(); st.sample = true; st.w = 52; st.l = 68; st.dirty = true; dims(); slots();
+    { // 예시 디테일: 주머니 근접 사진
+      const c = mk(600, 680), x = c.getContext('2d'); x.fillStyle = '#d3122a'; x.fillRect(0, 0, 600, 680); for (let y = 0; y < 680; y += 6) for (let i = 0; i < 600; i += 6) { x.fillStyle = (i + y) / 6 % 3 < 1 ? '#0000001c' : '#ffffff14'; x.fillRect(i, y, 6, 6); }
+      x.fillStyle = '#0000002e'; x.fillRect(0, 104, 600, 9); x.lineCap = 'round'; x.lineWidth = 7; for (const [dx, dy, col] of [[2, 3, '#5d0812'], [0, 0, '#ffe9d6']]) { x.strokeStyle = col; x.setLineDash([20, 15]); x.strokeRect(34 + dx, 34 + dy, 532, 612); x.beginPath(); x.moveTo(34 + dx, 88 + dy); x.lineTo(566, 88 + dy); x.stroke(); } x.setLineDash([]);
+      const c2 = mk(120, 120), pc = c; { const x = c2.getContext('2d'); x.translate(-240, -166); const g = x.createRadialGradient(278, 200, 6, 300, 225, 66); g.addColorStop(0, '#fff'); g.addColorStop(.7, '#e9dfce'); g.addColorStop(1, '#a89a84'); x.fillStyle = g; x.beginPath(); x.arc(300, 226, 60, 0, 7); x.fill(); x.fillStyle = '#4b3d31'; for (const [i, j] of [[-15, -15], [15, -15], [-15, 15], [15, 15]]) { x.beginPath(); x.arc(300 + i, 226 + j, 7, 0, 7); x.fill(); } }
+      st.details = []; addDetail(pc, null, { sample: true, side: 'f', kind: 3, name: '가슴 주머니', memo: '대비색 스티치', relief: 60, match: false, quad: [[558, 403], [654, 403], [654, 511], [558, 511]] }); addDetail(c2, null, { sample: true, side: 'f', kind: 1, name: '주머니 단추', memo: '네 구멍 단추', match: false, quad: [[594, 427], [618, 427], [618, 451], [594, 451]] });
+    } }
+  // 예시 2, 3: 원피스와 청바지
+  const SHAPE = { sdress: [[500, 200], [600, 275], [700, 200], [764, 206], [742, 340], [800, 480], [762, 700], [935, 1450], [600, 1482], [265, 1450], [438, 700], [400, 480], [458, 340], [436, 206]], pants: [[400, 200], [600, 212], [800, 200], [850, 500], [862, 1440], [662, 1446], [610, 640], [590, 640], [538, 1446], [338, 1440], [350, 500]] };
+  function shot(id, back) {
+    const c = mk(1200, 1600), x = c.getContext('2d'), P = SHAPE[id], n = P.length, hard = id === 'pants' ? [0, 2, 4, 5, 6, 7, 8, 9] : [0, 2, 3, 5, 7, 9, 11, 13]; const g = x.createLinearGradient(0, 0, 900, 1600); g.addColorStop(0, '#dcd6cd'); g.addColorStop(1, '#c4bdb2'); x.fillStyle = g; x.fillRect(0, 0, 1200, 1600);
+    const p = new Path2D(); P.forEach((q, i) => { const b = P[(i + 1) % n], m = P[(i + n - 1) % n]; if (!i) p.moveTo(...q); if (hard.includes((i + 1) % n)) { if (hard.includes(i)) p.lineTo(...b); } else p.quadraticCurveTo(...b, ...P[(i + 2) % n]); }); p.closePath(); x.save(); x.shadowColor = '#0005'; x.shadowBlur = 26; x.shadowOffsetY = 12; x.fillStyle = '#333'; x.fill(p); x.restore(); x.save(); x.clip(p);
+    if (id === 'sdress') { x.fillStyle = '#17594c'; x.fillRect(0, 0, 1200, 1600); x.fillStyle = '#f2e6cf'; for (let r = 0, y = 180; y < 1500; y += 44, r++) for (let u = 200 + (r & 1 ? 22 : 0); u < 1000; u += 44) { x.beginPath(); x.arc(u, y, 7, 0, 7); x.fill(); } x.fillStyle = '#e2a33a'; x.fillRect(380, 660, 440, 58); if (!back) { x.fillStyle = '#c98722'; x.fillRect(552, 648, 96, 82); } }
+    else {
+      x.fillStyle = '#35507f'; x.fillRect(0, 0, 1200, 1600); for (let u = 330; u < 870; u += 3) { x.fillStyle = u % 2 ? '#ffffff10' : '#0000000f'; x.fillRect(u, 190, 1, 1280); } for (const u of [440, 760]) { const w = x.createRadialGradient(u, 640, 20, u, 640, 330); w.addColorStop(0, '#a9bddb70'); w.addColorStop(1, '#a9bddb00'); x.fillStyle = w; x.fillRect(300, 250, 600, 900); }
+      x.fillStyle = '#2b436d'; x.fillRect(380, 190, 440, 62); x.strokeStyle = '#d79a4a'; x.lineWidth = 4; x.setLineDash([12, 6]); const L = q => { x.beginPath(); q.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.stroke(); }; L([[380, 252], [820, 252]]); if (back) { for (const u of [428, 652]) { x.fillStyle = '#304a77'; x.fillRect(u, 330, 122, 138); x.strokeRect(u, 330, 122, 138); } L([[600, 255], [600, 640]]); } else { L([[600, 255], [600, 560]]); L([[640, 255], [636, 470], [600, 540]]); L([[400, 330], [470, 320], [500, 255]]); L([[800, 330], [730, 320], [700, 255]]); x.setLineDash([]); x.fillStyle = '#c9a063'; x.beginPath(); x.arc(616, 222, 15, 0, 7); x.fill(); }
+    }
+    x.restore(); return c;
+  }
+  const stitch = (x, a, b, w, h, col, dark) => { x.lineCap = 'round'; x.lineWidth = 7; x.setLineDash([20, 15]); for (const [o, c] of [[3, dark], [0, col]]) { x.strokeStyle = c; x.strokeRect(a + o, b + o, w, h); } x.setLineDash([]); };
+  function metal(col, hi, lo) { const c = mk(400, 400), x = c.getContext('2d'), g = x.createRadialGradient(150, 130, 10, 200, 200, 200); g.addColorStop(0, hi); g.addColorStop(.55, col); g.addColorStop(1, lo); x.fillStyle = g; x.fillRect(0, 0, 400, 400); x.strokeStyle = lo; x.lineWidth = 12; x.beginPath(); x.arc(200, 200, 138, 0, 7); x.stroke(); x.strokeStyle = hi; x.lineWidth = 5; x.beginPath(); x.arc(200, 200, 128, 0, 7); x.stroke(); return c; }
+  function buckle() { const c = mk(480, 410), x = c.getContext('2d'); x.fillStyle = '#e2a33a'; x.fillRect(0, 0, 480, 410); const g = x.createLinearGradient(0, 0, 480, 410); g.addColorStop(0, '#fff0bd'); g.addColorStop(.5, '#c98722'); g.addColorStop(1, '#7c4c0c'); x.strokeStyle = g; x.lineWidth = 62; x.strokeRect(46, 46, 388, 318); x.fillStyle = '#f6dc95'; x.fillRect(46, 186, 300, 34); return c; }
+  function jeanPocket() { const c = mk(610, 690), x = c.getContext('2d'); x.fillStyle = '#304a77'; x.fillRect(0, 0, 610, 690); for (let y = 0; y < 690; y += 5) for (let u = 0; u < 610; u += 5) { x.fillStyle = (u + y) / 5 % 3 < 1 ? '#ffffff20' : '#0000001a'; x.fillRect(u, y, 5, 5); } stitch(x, 28, 28, 554, 634, '#eaa95a', '#16233f'); x.strokeStyle = '#eaa95a'; x.lineWidth = 8; x.setLineDash([20, 13]); x.beginPath(); x.moveTo(30, 330); x.quadraticCurveTo(180, 470, 305, 360); x.quadraticCurveTo(430, 470, 580, 330); x.stroke(); return c; }
+  // 예시 4: 옆선 배색과 지퍼, 옆트임이 있는 스커트
+  function skirtShot() { const c = mk(1200, 1500), x = c.getContext('2d'), p = new Path2D('M430 220 Q600 236 770 220 Q800 330 830 460 L900 1290 Q600 1330 300 1290 L370 460 Q400 330 430 220Z'); x.fillStyle = '#d9d2c7'; x.fillRect(0, 0, 1200, 1500); x.save(); x.shadowColor = '#0005'; x.shadowBlur = 24; x.shadowOffsetY = 12; x.fillStyle = '#7c1f3a'; x.fill(p); x.restore(); x.save(); x.clip(p); x.fillStyle = '#7c1f3a'; x.fillRect(0, 0, 1200, 1500); x.fillStyle = '#5f152b'; x.fillRect(400, 210, 400, 54); x.restore(); return c; }
+  function flankShot(zip) { const c = mk(700, 1300), x = c.getContext('2d'); x.fillStyle = '#d9d2c7'; x.fillRect(0, 0, 700, 1300); x.fillStyle = '#7c1f3a'; x.beginPath(); x.moveTo(190, 80); x.lineTo(510, 80); x.lineTo(570, 1220); x.lineTo(130, 1220); x.fill(); x.fillStyle = '#f1e4cd'; x.beginPath(); x.moveTo(268, 80); x.lineTo(432, 80); x.lineTo(462, 1220); x.lineTo(238, 1220); x.fill(); x.strokeStyle = '#b9a37f'; x.lineWidth = 5; x.setLineDash([16, 11]); x.beginPath(); x.moveTo(280, 80); x.lineTo(251, 1220); x.moveTo(420, 80); x.lineTo(449, 1220); x.stroke(); x.setLineDash([]); if (zip) { x.fillStyle = '#4a4744'; x.fillRect(335, 84, 30, 400); for (let y = 90; y < 480; y += 12) { x.fillStyle = '#e8dcc0'; x.fillRect(338 + (y / 12 & 1 ? 0 : 11), y, 13, 7); } x.fillStyle = '#c9a256'; x.fillRect(332, 96, 36, 44); x.fillRect(342, 140, 16, 62); } return c; }
+  function sampleSkirt() { setType(TYPES.find(t => t.id === 'skirt')); st.sides.f = makeSide(skirtShot(), 1200, 1500, false); st.sides.b = makeSide(skirtShot(), 1200, 1500, true); frames = []; film(); st.details = []; st.sample = true; for (const k of ['l', 'r']) { setFlank(k, flankShot(k === 'r'), 700, 1300, false); st.sl[k].q = [[215, 82], [485, 82], [540, 1216], [160, 1216]]; } st.l = 64; st.slit.R = 26; $('slR').value = 26; st.dirty = true; dims(); slots(); }
+  function sampleN(k) {
+    if (!k) return loadSample(); st.sl = {}; noSlit(); if (k === 3) return sampleSkirt(); const id = k === 1 ? 'sdress' : 'pants', t = TYPES.find(t => t.id === id); setType(t); st.sides.f = makeSide(shot(id, false), 1200, 1600, false); st.sides.b = makeSide(shot(id, true), 1200, 1600, true); if (k === 1) for (const s of [st.sides.f, st.sides.b]) s.lm.neckC = [600, s.isB ? 240 : 272]; frames = []; film(); st.sample = true; st.details = []; const Q = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], o = { sample: true, match: false };
+    if (k === 1) addDetail(buckle(), null, { ...o, side: 'f', kind: 9, name: '벨트 버클', memo: '금속 버클', thick: 4, relief: 60, quad: Q(552, 648, 96, 82) });
+    else { addDetail(metal('#c08d4a', '#ffeec5', '#5f3d14'), null, { ...o, side: 'f', kind: 1, name: '금속 단추', memo: '', thick: 5, quad: Q(596, 202, 40, 40) }); for (const [u, n] of [[428, '뒷주머니 왼쪽'], [652, '뒷주머니 오른쪽']]) addDetail(jeanPocket(), null, { ...o, side: 'b', kind: 3, name: n, memo: '아치 스티치', thick: 2.5, relief: 70, quad: Q(u, 330, 122, 138) }); }
+    st.dirty = true; dims(); slots();
+  }
+  ['반팔 티셔츠', '벨트 원피스', '청바지', '옆트임 스커트'].forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = async () => { busy('예시 옷을 불러오는 중'); await tick(); try { sampleN(i); } finally { busy(); } go(5); }; $('demos').append(b); });
+
+  /* ---------- 종류와 치수 ---------- */
+  function setType(t) { const ch = t.topo !== st.type.topo; st.type = t; st.w = t.w; st.l = t.l; setFab(t.fab); dims(); [...$('types').children].forEach((b, i) => press(b, TYPES[i] === t)); $('vneck').hidden = !(t.topo === 'sleeve' || t.topo === 'vest'); $('lwT').firstChild.data = t.topo === 'skirt' || t.topo === 'pants' ? '허리 단면 (cm)' : '가슴 단면 (cm)'; for (const s of Object.values(st.sides)) if (s && ch) relm(s); st.dirty = true; }
+  TYPES.forEach(t => { const b = document.createElement('button'); b.textContent = t.n; b.onclick = () => setType(t); $('types').append(b); });
+  const dims = () => { $('dw').value = st.w; $('dl').value = st.l; };
+  on('dw', 'input', e => { const v = +e.target.value; if (v >= 15 && v <= 100) { st.w = v; st.dirty = true; } }); on('dl', 'input', e => { const v = +e.target.value; if (v >= 20 && v <= 160) { st.l = v; st.dirty = true; } });
+  for (const [i, k] of [['sym', 'sym'], ['vneck', 'vneck'], ['strt', 'straight'], ['fine', 'fine']]) on(i, 'click', () => { st[k] = !st[k]; press($(i), st[k]); st.dirty = true; edraw(); });
+
+  /* ---------- 외곽 보정 화면 ---------- */
+  const NM = { neckL: '목 왼쪽', neckR: '목 오른쪽', neckC: '목 가운데', cuffOutL: '소매 바깥', cuffOutR: '소매 바깥', cuffInL: '소매 안쪽', cuffInR: '소매 안쪽', armpitL: '겨드랑이', armpitR: '겨드랑이', hemL: '밑단', hemR: '밑단', shL: '어깨 끝', shR: '어깨 끝', waistL: '허리', waistR: '허리', outL: '바깥 밑단', outR: '바깥 밑단', inL: '안쪽 밑단', inR: '안쪽 밑단', crotch: '밑위' };
+  const ed = $('ed'); let T = { k: 1, x: 0, y: 0 }, drag = null, ptr = null;
+  const cur = () => st.sides[side];
+  function edraw() {
+    if (tab !== 2) return; if (esd) return sdraw(); const s = cur(), dpr = Math.min(3, devicePixelRatio || 1), r = ed.getBoundingClientRect(), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!s || !W) return; if (ed.width !== W || ed.height !== H) { ed.width = W; ed.height = H; }
+    const x = ed.getContext('2d'), pad = 20 * dpr, k = Math.min((W - 2 * pad) / s.cv.width, (H - 2 * pad) / s.cv.height); T = { k, x: (W - s.cv.width * k) / 2, y: (H - s.cv.height * k) / 2, dpr };
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#16130f'; x.fillRect(0, 0, W, H); x.setTransform(k, 0, 0, k, T.x, T.y); x.drawImage(s.cv, 0, 0);
+    if (!s.tint) { s.tint = mk(s.mw, s.mh); const c = s.tint.getContext('2d'), d = c.createImageData(s.mw, s.mh); for (let i = 0; i < s.mask.length; i++) if (!s.mask[i]) { d.data[i * 4] = 22; d.data[i * 4 + 1] = 19; d.data[i * 4 + 2] = 15; d.data[i * 4 + 3] = 165; } c.putImageData(d, 0, 0); }
+    x.drawImage(s.tint, 0, 0, s.cv.width, s.cv.height);
+    const topo = st.type.topo, seg = G.trace(topo, s.lm, s.ct, st.straight), TP = G.TOPO[topo];
+    seg.forEach((g, i) => { let p = g; if (TP[i][2] === 2) p = G.neckCurve(g[0], s.lm.neckC, g[1], 24, st.vneck && !s.isB ? 1.05 : 2.4); x.beginPath(); p.forEach((q, j) => j ? x.lineTo(...q) : x.moveTo(...q)); x.lineJoin = 'round'; x.strokeStyle = '#000a'; x.lineWidth = 5 * dpr / k; x.stroke(); x.strokeStyle = TP[i][2] === 1 ? '#ff4a58' : '#ffd23e'; x.lineWidth = 2.5 * dpr / k; x.stroke(); });
+    if (tool === 'pt') for (const n in s.lm) { const q = s.lm[n]; x.beginPath(); x.arc(q[0], q[1], (drag === n ? 11 : 8) * dpr / k, 0, 7); x.fillStyle = drag === n ? '#ff4a58' : '#fff'; x.fill(); x.lineWidth = 2.5 * dpr / k; x.strokeStyle = '#16130f'; x.stroke(); }
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    if (ptr && (drag || tool !== 'pt')) { // 손가락에 가려지지 않는 확대경
+      const R = 52 * dpr, cx = ptr[0] < W / 2 ? W - R - 12 * dpr : R + 12 * dpr, cy = R + 12 * dpr, q = drag ? [s.lm[drag][0] * k + T.x, s.lm[drag][1] * k + T.y] : ptr, z = 2.4; const snap = mk(R * 2, R * 2); snap.getContext('2d').drawImage(ed, q[0] - R / z, q[1] - R / z, 2 * R / z, 2 * R / z, 0, 0, 2 * R, 2 * R);
+      x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.fillStyle = '#16130f'; x.fill(); x.drawImage(snap, cx - R, cy - R); x.restore(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 3 * dpr; x.stroke();
+      if (tool !== 'pt') { x.beginPath(); x.arc(ptr[0], ptr[1], +$('br').value * dpr / 2, 0, 7); x.lineWidth = 2 * dpr; x.stroke(); }
+    }
+  }
+  const epos = e => { const r = ed.getBoundingClientRect(), d = T.dpr; return [(e.clientX - r.left) * d, (e.clientY - r.top) * d]; };
+  const push = () => { const s = cur(); hist.push({ k: side, mask: s.mask.slice(), lm: JSON.parse(JSON.stringify(s.lm)) }); if (hist.length > 20) hist.shift(); };
+  function paint(p) { const s = cur(), v = tool === 'ad' ? 1 : 0, u = (p[0] - T.x) / T.k * s.mk, w = (p[1] - T.y) / T.k * s.mk, r = Math.max(1, +$('br').value * T.dpr / 2 / T.k * s.mk); for (let y = Math.max(1, Math.floor(w - r)); y <= Math.min(s.mh - 2, w + r); y++) for (let x = Math.max(1, Math.floor(u - r)); x <= Math.min(s.mw - 2, u + r); x++) if ((x - u) ** 2 + (y - w) ** 2 <= r * r) s.mask[y * s.mw + x] = v; s.tint = null; }
+  on(ed, 'pointerdown', e => {
+    if (esd) return; const s = cur(); if (!s) return; ptr = epos(e); try { ed.setPointerCapture(e.pointerId); } catch (_) { }
+    if (tool === 'pt') { let b = null, m = (34 * T.dpr) ** 2; for (const n in s.lm) { const d = (s.lm[n][0] * T.k + T.x - ptr[0]) ** 2 + (s.lm[n][1] * T.k + T.y - ptr[1]) ** 2; if (d < m) { m = d; b = n; } } if (!b) { ptr = null; return; } push(); drag = b; drag0 = [s.lm[b][0] - (ptr[0] - T.x) / T.k, s.lm[b][1] - (ptr[1] - T.y) / T.k]; $('tag').textContent = NM[b]; } else { push(); paint(ptr); } edraw();
+  });
+  let drag0 = [0, 0];
+  on(ed, 'pointermove', e => { if (!ptr || esd) return; const s = cur(), l = ptr; ptr = epos(e); if (drag) s.lm[drag] = [G.clamp((ptr[0] - T.x) / T.k + drag0[0], 0, s.cv.width), G.clamp((ptr[1] - T.y) / T.k + drag0[1], 0, s.cv.height)]; else { const n = Math.ceil(Math.hypot(ptr[0] - l[0], ptr[1] - l[1]) / 8) || 1; for (let i = 1; i <= n; i++) paint([G.lerp(l[0], ptr[0], i / n), G.lerp(l[1], ptr[1], i / n)]); } edraw(); });
+  const eup = () => { if (!ptr || esd) return; if (tool !== 'pt') recon(cur()); ptr = null; drag = null; st.dirty = true; etag(); edraw(); }; on(ed, 'pointerup', eup); on(ed, 'pointercancel', eup);
+  const etag = () => $('tag').textContent = tool === 'pt' ? '흰 점을 끌어 옷 모서리에 맞추세요' : tool === 'er' ? '옷이 아닌 곳을 문질러 지우세요' : '빠진 옷 부분을 문질러 채우세요';
+  for (const [i, t] of [['tPt', 'pt'], ['tEr', 'er'], ['tAd', 'ad']]) on(i, 'click', () => { tool = t; group([$('tPt'), $('tEr'), $('tAd')], $(i)); $('brW').hidden = t === 'pt'; etag(); edraw(); });
+  on('undo', 'click', () => { const h = hist.pop(); if (!h) return toast('되돌릴 작업이 없습니다.'); const s = st.sides[h.k]; if (!s) return; s.mask = h.mask; s.lm = h.lm; recon(s); setSd(h.k); st.dirty = true; });
+  on('auto', 'click', () => { const s = cur(); if (!s) return; push(); relm(s); st.dirty = true; edraw(); });
+  on('sens', 'change', () => { const s = cur(); if (!s) return; push(); s.sens = +$('sens').value / 100; reseg(s); relm(s); st.dirty = true; edraw(); });
+  function setSd(k) { esd = null; $('eMain').hidden = false; $('eSide').hidden = true; press($('sdL'), false); press($('sdR'), false); side = st.sides[k] ? k : 'f'; group([$('sdF'), $('sdB')], $(side === 'f' ? 'sdF' : 'sdB')); if (cur()) { $('sens').value = cur().sens * 100; outs(); } edraw(); }
+  on('sdF', 'click', () => setSd('f')); on('sdB', 'click', () => setSd('b'));
+
+  /* ---------- 옆면: 옆선 사진을 앞뒤판에 걸쳐 띠로 합성한다 ---------- */
+  // l, r은 정면 사진에서 보이는 왼쪽, 오른쪽
+  let esd = null, sg = null;
+  const seamOf = (s, LR) => { const T = G.TOPO[st.type.topo], i = T.findIndex(([a, b, k]) => k === 1 && a.endsWith(LR) && b.endsWith(LR) && /armpit|waist/.test(a + b) && /hem|out/.test(a + b)), p = G.trace(st.type.topo, s.lm, s.ct, st.straight)[i].slice(); return p[0][1] > p[p.length - 1][1] ? p.reverse() : p; };
+  const seamCm = () => { const s = st.sides.f, p = seamOf(s, 'L'), R = { sleeve: 'neckL', vest: 'neckL' }[st.type.topo] || 'waistL', e = st.type.topo === 'pants' ? 'outL' : 'hemL'; return Math.abs(p[p.length - 1][1] - p[0][1]) * st.l / Math.max(1, s.lm[e][1] - s.lm[R][1]); };
+  const flankW = f => { const q = f.q, w = (Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) + Math.hypot(q[2][0] - q[3][0], q[2][1] - q[3][1])) / 2, h = (Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]) + Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1])) / 2; return G.clamp(w / Math.max(h, 1) * seamCm(), 2, st.w * 1.3); };
+  function setFlank(k, src, w, h, vid) {
+    const z = Math.min(1, 1600 / Math.max(w, h)), c = mk(w * z, h * z); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); const m = 300 / Math.max(c.width, c.height), t = mk(c.width * m, c.height * m), x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, t.width, t.height);
+    const g = G.segment(x.getImageData(0, 0, t.width, t.height).data, t.width, t.height, 0); let y0 = t.height, y1 = 0; for (let i = 0; i < g.mask.length; i++) if (g.mask[i]) { const y = i / t.width | 0; y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const ok = g.cover > .02 && g.cover < .8 && y1 - y0 > t.height * .3; if (!ok) { y0 = t.height * .1; y1 = t.height * .9; }
+    const top = st.type.topo === 'sleeve' || st.type.topo === 'vest' ? y0 + (y1 - y0) * .32 : y0 + (y1 - y0) * .02, bot = y1 - (y1 - y0) * .01, at = y => { let a = t.width, b = 0; if (ok) for (let u = 0; u < t.width; u++) if (g.mask[(y | 0) * t.width + u]) { a = Math.min(a, u); b = Math.max(b, u); } if (b <= a) { a = t.width * .35; b = t.width * .65; } const p = (b - a) * .06; return [(a + p) / m, (b - p) / m]; }, A = at(top + (bot - top) * .06), B = at(bot - (bot - top) * .04);
+    st.sl[k] = { cv: c, q: [[A[0], top / m], [A[1], top / m], [B[1], bot / m], [B[0], bot / m]], on: !(vid && st.type.topo === 'sleeve'), match: true }; st.tex = true; slots();
+  }
+  for (const [q, k] of [['inLc', 'l'], ['inLa', 'l'], ['inRc', 'r'], ['inRa', 'r']]) on(q, 'change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (st.sample || !st.sides.f) return toast('먼저 내 옷의 앞면 사진을 넣어 주세요.'); busy('옆선 사진을 읽는 중'); await tick(); const u = URL.createObjectURL(f); try { const im = new Image(); im.src = u; await im.decode(); setFlank(k, im, im.naturalWidth, im.naturalHeight, false); await go(2); setEs(k); } catch (_) { toast('이 사진 형식은 열 수 없습니다.'); } finally { URL.revokeObjectURL(u); busy(); } });
+  function setEs(k) {
+    esd = k; $('eMain').hidden = true; $('eSide').hidden = false; group(['sdF', 'sdB', 'sdL', 'sdR'].map($), $(k === 'l' ? 'sdL' : 'sdR')); const f = st.sl[k]; $('sfNo').hidden = !!f; $('sfEd').hidden = !f; if (f) { press($('sfOn'), f.on); press($('sfMa'), f.match); } sdraw();
+  }
+  on('sdL', 'click', () => setEs('l')); on('sdR', 'click', () => setEs('r')); for (const [i, k] of [['sfOn', 'on'], ['sfMa', 'match']]) on(i, 'click', () => { const f = st.sl[esd]; f[k] = !f[k]; st.tex = true; slots(); setEs(esd); });
+  on('sfSw', 'click', () => { const { l, r } = st.sl; st.sl = {}; if (r) st.sl.l = r; if (l) st.sl.r = l; [frames.l, frames.r] = [frames.r, frames.l]; film(); st.tex = true; slots(); setEs(esd); toast('왼쪽과 오른쪽을 바꿨습니다.'); });
+  on('sfCp', 'click', () => { const f = st.sl[esd], o = esd === 'l' ? 'r' : 'l', c = mk(f.cv.width, f.cv.height), x = c.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(f.cv, 0, 0); const q = f.q.map(p => [c.width - p[0], p[1]]); st.sl[o] = { ...f, cv: c, q: [q[1], q[0], q[3], q[2]] }; st.tex = true; slots(); setEs(o); toast('반대쪽에도 뒤집어 넣었습니다.'); });
+  on('sfDl', 'click', () => { delete st.sl[esd]; st.tex = true; slots(); setEs(esd); });
+  for (const k of ['L', 'R']) on('sl' + k, 'input', e => { const v = +e.target.value; if (v >= 0 && v <= 100) { st.slit[k] = v; st.dirty = true; } });
+  function sdraw() {
+    const dpr = Math.min(3, devicePixelRatio || 1), r = ed.getBoundingClientRect(), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W) return; if (ed.width !== W || ed.height !== H) { ed.width = W; ed.height = H; } const x = ed.getContext('2d'), f = st.sl[esd]; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#16130f'; x.fillRect(0, 0, W, H);
+    if (!f) { $('tag').textContent = '촬영에서 옆선 사진을 넣어 주세요'; return; } const pad = 22 * dpr, k = Math.min((W - 2 * pad) / f.cv.width, (H - 2 * pad) / f.cv.height); T = { k, x: (W - f.cv.width * k) / 2, y: (H - f.cv.height * k) / 2, dpr }; x.setTransform(k, 0, 0, k, T.x, T.y); x.drawImage(f.cv, 0, 0);
+    const q = f.q, md = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ln = (P, c, w, cl) => { x.beginPath(); P.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); if (cl) x.closePath(); x.strokeStyle = c; x.lineWidth = w * dpr / k; x.stroke(); }; ln(q, '#000a', 5, 1); ln(q, '#ffd23e', 2.5, 1); const m = [md(q[0], q[1]), md(q[3], q[2])]; ln(m, '#000a', 5); ln(m, '#ff4a58', 2.5);
+    x.font = `700 ${14 * dpr / k}px sans-serif`; x.textAlign = 'center'; x.lineWidth = 4 * dpr / k; x.strokeStyle = '#16130f'; x.fillStyle = '#fff'; for (const [t, a] of [[esd === 'l' ? '뒤' : '앞', q[0]], [esd === 'l' ? '앞' : '뒤', q[1]]]) { x.strokeText(t, a[0], a[1] - 14 * dpr / k); x.fillText(t, a[0], a[1] - 14 * dpr / k); } for (const p of q) { x.beginPath(); x.arc(p[0], p[1], 9 * dpr / k, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2.5 * dpr / k; x.stroke(); }
+    $('tag').textContent = `붉은 선을 옆선에 맞추세요. 폭 ${flankW(f).toFixed(0)}cm`;
+  }
+  const spos = e => { const p = epos(e); return [(p[0] - T.x) / T.k, (p[1] - T.y) / T.k]; };
+  on(ed, 'pointerdown', e => { const f = esd && st.sl[esd]; if (!f) return; const p = spos(e), R = 32 * T.dpr / T.k; let b = -1, m = R * R; f.q.forEach((a, i) => { const d = (a[0] - p[0]) ** 2 + (a[1] - p[1]) ** 2; if (d < m) { m = d; b = i; } }); try { ed.setPointerCapture(e.pointerId); } catch (_) { } sg = { i: b, p, o: f.q.map(a => a.slice()) }; });
+  on(ed, 'pointermove', e => { const f = esd && st.sl[esd]; if (!sg || !f) return; const p = spos(e); f.q.forEach((a, i) => { if (sg.i < 0 || sg.i === i) { a[0] = G.clamp(sg.o[i][0] + p[0] - sg.p[0], 0, f.cv.width); a[1] = G.clamp(sg.o[i][1] + p[1] - sg.p[1], 0, f.cv.height); } }); st.tex = true; sdraw(); }); for (const n of ['pointerup', 'pointercancel']) on(ed, n, () => sg = null);
+  function bakeSides(X, Y, C) {
+    let any = false; const RW = REFW[st.type.topo], topA = st.type.topo === 'sleeve' || st.type.topo === 'vest';
+    for (const k of ['l', 'r']) {
+      const f = st.sl[k]; if (!f || !f.on) continue; const W = flankW(f), toS = homo([[0, 0], [1, 0], [1, 1], [0, 1]], f.q); if (!toS) continue; const jobs = [];
+      for (const i of [0, 1]) { // 앞판, 뒤판. 뒤 사진은 좌우가 반대다
+        const s = i && st.sides.b || st.sides.f, c = cell[i], p = seamOf(s, (k === 'l') === (i === 0) ? 'L' : 'R').map(q => [(q[0] - c[0]) / c[2] * C, (q[1] - c[1]) / c[3] * C]), pc = Math.abs(s.lm[RW[0]][0] - s.lm[RW[1]][0]) / st.w * C / c[2], hw = W / 2 * pc, y0 = Math.max(0, p[0][1] | 0), y1 = Math.min(C - 1, Math.ceil(p[p.length - 1][1]) + 14), dir = (k === 'l') === (i === 0) ? 1 : -1, xs = new Float32Array(y1 - y0 + 1); let j = 1; for (let y = y0; y <= y1; y++) { while (j < p.length - 1 && p[j][1] < y) j++; const a = p[j - 1], b = p[j], t = G.clamp((y - a[1]) / (b[1] - a[1] || 1), 0, 1); xs[y - y0] = G.lerp(a[0], b[0], t); }
+        const mn = Math.min(...xs), mx = Math.max(...xs), x0 = Math.max(0, Math.floor(dir > 0 ? mn - 16 : mn - hw)), x1 = Math.min(C, Math.ceil(dir > 0 ? mx + hw : mx + 16)); if (x1 - x0 > 2 && y1 - y0 > 4) jobs.push({ i, xs, y0, y1, yb: p[p.length - 1][1], x0, x1, hw, dir, us: (k === 'l') === (i === 0) ? 1 : -1, g: [1, 1, 1] });
+      }
+      if (!jobs.length) continue; const qw = Math.hypot(f.q[1][0] - f.q[0][0], f.q[1][1] - f.q[0][1]), sc = G.clamp(jobs[0].hw * 2 / Math.max(qw, 1) * 1.2, .05, 1), S = mk(f.cv.width * sc, f.cv.height * sc), sx = S.getContext('2d', { willReadFrequently: true }); sx.imageSmoothingQuality = 'high'; sx.drawImage(f.cv, 0, 0, S.width, S.height); const sp = sx.getImageData(0, 0, S.width, S.height).data, hp = hiPass(S);
+      const smp = (u, v, o) => { const [a, b] = toS(u, v), fx = G.clamp(a * sc - .5, 0, S.width - 1.001), fy = G.clamp(b * sc - .5, 0, S.height - 1.001), ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, n = iy * S.width + ix, r = S.width > 1 ? 1 : 0, d = S.height > 1 ? S.width : 0; for (let c = 0; c < 3; c++) o[c] = (sp[n * 4 + c] * (1 - tx) + sp[(n + r) * 4 + c] * tx) * (1 - ty) + (sp[(n + d) * 4 + c] * (1 - tx) + sp[(n + d + r) * 4 + c] * tx) * ty; o[3] = hp[n]; };
+      const o = [0, 0, 0, 0]; for (const J of jobs) { J.w = J.x1 - J.x0; J.h = J.y1 - J.y0; J.I = X.getImageData(J.x0 + C * J.i, J.y0, J.w, J.h); J.K = Y.getImageData(J.x0 + C * J.i, J.y0, J.w, J.h); if (f.match) { const A = [0, 0, 0], B = [0, 0, 0]; let n = 0; for (let y = 2; y < J.h - 16; y += 3) { const t = y / Math.max(1, J.yb - J.y0); for (const e of [.8, .88, .96]) { const x = Math.round(J.xs[y] + J.dir * J.hw * e - J.x0); if (x < 0 || x >= J.w) continue; smp(.5 + J.us * e / 2, Math.min(1, t), o); const q = (y * J.w + x) * 4; for (let c = 0; c < 3; c++) { A[c] += J.I.data[q + c]; B[c] += o[c]; } n++; } } if (n) J.g = A.map((a, c) => G.clamp((a / n + 6) / (B[c] / n + 6), .4, 2.5)); } }
+      const mid = jobs.length > 1 ? jobs[0].g.map((g, c) => (g + jobs[1].g[c]) / 2) : jobs[0].g; // 앞뒤 색 보정이 옆선에서 만나게 한다
+      for (const J of jobs) {
+        const a = J.I.data, b = J.K.data; for (let y = 0; y < J.h; y++) { const t = y / Math.max(1, J.yb - J.y0); let tp = topA ? G.clamp(t / .05, 0, 1) : 1; tp = tp * tp * (3 - 2 * tp); for (let x = 0; x < J.w; x++) { const s = (x + J.x0 - J.xs[y]) * J.dir / J.hw; if (s > 1) continue; const e = Math.max(0, s); let al = G.clamp((1 - e) / .22, 0, 1); al = al * al * (3 - 2 * al) * tp; if (al <= 0) continue; smp(.5 + J.us * e / 2, Math.min(1, t), o); const q = (y * J.w + x) * 4; for (let c = 0; c < 3; c++) a[q + c] = a[q + c] * (1 - al) + Math.min(255, o[c] * G.lerp(mid[c], J.g[c], e)) * al; b[q] = b[q + 1] = b[q + 2] = b[q] * (1 - al) + (128 + o[3] * 90) * al; } }
+        X.putImageData(J.I, J.x0 + C * J.i, J.y0); Y.putImageData(J.K, J.x0 + C * J.i, J.y0); any = true;
+      }
+    }
+    return any;
+  }
+
+  /* ---------- 옷감 이미지(앞뒤를 한 장에) ---------- */
+  function buildAtlas() {
+    const C = Math.min(2048, view.maxTex / 2); if (atlas0) atlas0.width = atlas0.height = 1; atlas0 = mk(C * 2, C); const X = atlas0.getContext('2d'); cell = [];
+    [['f', 0], ['b', 1]].forEach(([k, i]) => {
+      const s = st.sides[k] || st.sides.f, own = !!st.sides[k], pts = Object.values(s.lm).concat(st.straight ? [] : s.ct); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of pts) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } const pad = (c - a) * .03 + 4; a -= pad; b -= pad; c += pad; d += pad;
+      cell[i] = [a, b, c - a, d - b]; const t = mk(C, C), x = t.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(s.cv, a, b, c - a, d - b, 0, 0, C, C);
+      if (!st.straight) { const m = mk(s.mw, s.mh), y = m.getContext('2d'), im = y.createImageData(s.mw, s.mh); for (let j = 0; j < s.mask.length; j++) { const q = j % s.mw; im.data[j * 4 + 3] = s.mask[j] && s.mask[j - 1] && s.mask[j + 1] && s.mask[j - s.mw] && s.mask[j + s.mw] && q ? 255 : 0; } y.putImageData(im, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, a * s.mk, b * s.mk, (c - a) * s.mk, (d - b) * s.mk, 0, 0, C, C); }
+      const o = mk(C, C), z = o.getContext('2d'); if (own) z.drawImage(t, 0, 0); z.globalCompositeOperation = 'destination-over'; let pr = t; const lv = []; for (let q = C / 2; q >= 2; q /= 2) { const n = mk(q, q), w = n.getContext('2d'); w.imageSmoothingQuality = 'high'; w.drawImage(pr, 0, 0, q, q); lv.push(n); pr = n; }
+      for (const n of own ? lv : lv.slice(-3)) for (let r = 0; r < 3; r++) z.drawImage(n, 0, 0, C, C); // 경계 바깥을 옷 색으로 채움
+      z.fillStyle = '#888'; z.fillRect(0, 0, C, C); X.drawImage(o, C * i, 0); for (const q of [t, o, ...lv]) q.width = q.height = 1;
+    });
+    tintIt();
+  }
+  function tintIt() {
+    if (atlas) atlas.width = atlas.height = 1; atlas = mk(atlas0.width, atlas0.height); const x = atlas.getContext('2d', { willReadFrequently: true }); x.drawImage(atlas0, 0, 0);
+    if (st.tint) { const d = x.getImageData(0, 0, atlas.width, atlas.height), p = d.data, n = parseInt(st.tint.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255]; let m = 0, q = 0; for (let i = 0; i < p.length; i += 64) { m += p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; q++; } m = m / q / 255; for (let i = 0; i < p.length; i += 4) { const l = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 255, f = Math.pow((l + .12) / (m + .12), .75); for (let k = 0; k < 3; k++) p[i + k] = Math.min(255, c[k] * f + (l > m ? (l - m) * 22 : 0)); } x.putImageData(d, 0, 0); }
+    bake(); view.texture(atlas); mkPins(); if (sim && sim.g === gm) skin(); ref = true;
+  }
+
+  /* ---------- 모델과 입히기 ---------- */
+  const armPut = () => { for (const [k, s] of [['armL', -1], ['armR', 1]]) { const a = body.armWorld(s, body.armMesh.pos, body.armMesh.nor); view.upd(k, a.pos, a.nor); } };
+  // 옷만 볼 때는 마네킹 대신 옷 치수에 맞춘 보이지 않는 틀로 부피를 채운다
+  let mode = 'form', showM = true, showF = true; const bc = {};
+  function formSpec() { const t = st.type.topo, c = G.clamp; if (t === 'sleeve' || t === 'vest') { const ch = c(st.w * 2 - 9, 72, 135); return { sex: 'm', height: 172, chest: ch, waist: ch * .9, hip: ch, shoulder: c(ch * .43, 33, 54) }; } const w = c(st.w * 2 - 2, 56, 125); return { sex: 'f', height: 172, chest: c(w * 1.2, 74, 135), waist: w, hip: c(w * 1.28, 78, 135), shoulder: 40 }; }
+  const vis = () => { view.showBody = mode === 'wear' && showM; view.floor = mode === 'wear' && showF; ref = true; };
+  function setBody() {
+    const sp = mode === 'form' ? formSpec() : st.body, bk = JSON.stringify(sp); if (bc[mode]?.k !== bk) bc[mode] = { k: bk, b: new G.Body(sp) }; body = bc[mode].b; vis(); view.H = body.H; view.mesh('body', body.mesh.pos, body.mesh.nor, null, body.mesh.idx); let L = body.armMesh.idx, M = L.slice(); for (let i = 0; i < M.length; i += 3) { const t = M[i]; M[i] = M[i + 1]; M[i + 1] = t; }
+    for (const [k, s, ix] of [['armL', -1, M], ['armR', 1, L]]) { const a = body.armWorld(s, body.armMesh.pos, body.armMesh.nor); view.mesh(k, a.pos, a.nor, null, ix); }
+  }
+  function dress() {
+    const f = st.sides.f, b = st.sides.b; if (!f) return false;
+    const o = { topo: st.type.topo, front: { lm: f.lm, contour: f.ct }, back: b ? { lm: b.lm, contour: b.ct } : null, width: st.w, length: st.l, sym: st.sym, straight: st.straight, neckPow: st.vneck ? 1.05 : 2.4, inset: Math.max(3, f.cv.width * .005), maxV: lite ? 1900 : st.fine ? 5200 : 3000, slit: st.slit };
+    const g2 = G.buildGarment(o); if (g2.nv < 60 || !g2.tris.length) throw new Error('shape'); setBody(); gm = g2; buildAtlas(); drape(); st.dirty = false; return true;
+  }
+  function drape() {
+    const form = mode === 'form'; sim = new G.Sim(gm, body, st.fab); sim.target = form ? .55 : +$('arm').value * Math.PI / 180; sim.wind = form ? 0 : +$('wind').value * .09; if (!form) for (let i = 0; i < 80; i++) sim.step(1 / 60, 10); /* 몸에 맞춰진 상태부터 보여 준다 */ skin(); armPut(); fitText(); ref = true;
+  }
+  // 화면·파일에 쓰는 메시. 디테일이 놓인 곳은 1~2mm 간격으로 잘게 나눠 실제로 솟아오르게 한다
+  let fine = null, ex = 0, exA = null;
+  function skin() {
+    const R = gm.rend, n = R.sim.length, uv = []; for (let i = 0; i < n; i++) { const c = cell[R.uv[i * 3 + 2]]; uv.push(G.clamp((R.uv[i * 3] - c[0]) / c[2], .002, .998), (R.uv[i * 3 + 1] - c[1]) / c[3], R.uv[i * 3 + 2]); }
+    const U1 = [[0, 0], [1, 0], [1, 1], [0, 1]], D = []; for (const d of DS()) { if (!d.on || d.kind === 7 || !(d.thick || d.relief) || !st.sides[d.side]) continue; const toU = homo(d.quad, U1), toS = homo(U1, d.src); if (!toU || !toS) continue; const f = Math.min(1, 220 / Math.max(d.img.width, d.img.height)), c = mk(d.img.width * f, d.img.height * f); c.getContext('2d').drawImage(d.img, 0, 0, c.width, c.height); const X = d.quad.map(p => p[0]), Y = d.quad.map(p => p[1]); D.push({ d, toU, toS, f, w: c.width, h: c.height, hp: d.relief ? hiPass(c) : null, s: d.side === 'b' ? 1 : 0, b: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)] }); }
+    const rise = (x, y, s) => { let o = 0; for (const q of D) { if (q.s !== s || x < q.b[0] || y < q.b[1] || x > q.b[2] || y > q.b[3]) continue; const [u, v] = q.toU(x, y); if (!(u > 0 && u < 1 && v > 0 && v < 1)) continue; const e = edge(q.d, u, v); if (e <= 0) continue; let t = Math.min(1, e / .05); t = t * t * (3 - 2 * t); const r = q.d.round ? .65 + .35 * Math.sqrt(Math.max(0, 1 - 4 * (.5 - e) ** 2)) : 1; o += t * r * q.d.thick; if (q.hp) { const [a, b] = q.toS(u, v), ix = G.clamp(a * q.f | 0, 0, q.w - 1), iy = G.clamp(b * q.f | 0, 0, q.h - 1); o += t * q.hp[iy * q.w + ix] * q.d.relief / 50 * .7; } } return o / 1000; };
+    const I = R.idx, big = [], keep = []; for (let t = 0; t < I.length; t += 3) { const v = [I[t], I[t + 1], I[t + 2]], s = R.uv[v[0] * 3 + 2], X = v.map(i => R.uv[i * 3]), Y = v.map(i => R.uv[i * 3 + 1]); (D.some(q => q.s === s && Math.max(...X) >= q.b[0] && Math.min(...X) <= q.b[2] && Math.max(...Y) >= q.b[1] && Math.min(...Y) <= q.b[3]) ? big : keep).push(v); }
+    fine = null; const idx = keep.flat(); let M = 0;
+    if (big.length) {
+      const N = G.clamp(Math.min(Math.ceil(gm.h * 10 / 1.5), Math.floor(Math.sqrt(46000 / big.length))), 2, 14), key = new Map(), vi = [], vw = [], vd = [], tr = [];
+      const vtx = (T, a, b, c) => { const z = [[T[0], a], [T[1], b], [T[2], c]].filter(q => q[1]).sort((p, q) => p[0] - q[0]), k = z.map(q => q.join('/')).join(); let o = key.get(k); if (o !== undefined) return o; o = vd.length; key.set(k, o); vi.push(T[0], T[1], T[2]); vw.push(a / N, b / N, c / N); const g = q => (R.uv[T[0] * 3 + q] * a + R.uv[T[1] * 3 + q] * b + R.uv[T[2] * 3 + q] * c) / N; vd.push(rise(g(0), g(1), R.uv[T[0] * 3 + 2])); for (let q = 0; q < 3; q++) uv.push((uv[T[0] * 3 + q] * a + uv[T[1] * 3 + q] * b + uv[T[2] * 3 + q] * c) / N); return o; };
+      for (const T of big) for (let i = 0; i < N; i++) for (let j = 0; j < N - i; j++) { const k = N - i - j, p = vtx(T, k, i, j), q = vtx(T, k - 1, i + 1, j), r = vtx(T, k - 1, i, j + 1); tr.push(p, q, r); if (k > 1) tr.push(q, vtx(T, k - 2, i + 1, j + 1), r); }
+      M = vd.length; const fl = new Uint8Array(M); for (let t = 0; t < tr.length; t += 3) if (vd[tr[t]] || vd[tr[t + 1]] || vd[tr[t + 2]]) fl[tr[t]] = fl[tr[t + 1]] = fl[tr[t + 2]] = 1;
+      fine = { i: new Uint32Array(vi), w: new Float32Array(vw), d: new Float32Array(vd), t: new Uint32Array(tr), fl, n }; for (const t of tr) idx.push(t + n);
+    }
+    gm.uv3 = new Float32Array(uv); gm.idx = new Uint32Array(idx); rPos = new Float32Array((n + M) * 3); rNor = new Float32Array((n + M) * 3); sync(); view.mesh('cloth', rPos, rNor, gm.uv3, gm.idx);
+  }
+  function sync() {
+    const S = gm.rend.sim, V = gm.rend.uv, p = sim.p, q = sim.nor, n = S.length; for (let i = 0; i < n; i++) { const a = i * 3, b = S[i] * 3; rPos[a] = p[b]; rPos[a + 1] = p[b + 1]; rPos[a + 2] = p[b + 2] + (ex ? (V[a + 2] ? -.24 : .24) * ex : 0); rNor[a] = q[b]; rNor[a + 1] = q[b + 1]; rNor[a + 2] = q[b + 2]; }
+    if (!fine) return; const { i: I, w: W, d, t, fl } = fine, o = n * 3, M = d.length, P = rPos, Q = rNor;
+    for (let k = 0; k < M; k++) { const a = I[k * 3] * 3, b = I[k * 3 + 1] * 3, c = I[k * 3 + 2] * 3, u = W[k * 3], v = W[k * 3 + 1], w = W[k * 3 + 2], j = o + k * 3; let x = Q[a] * u + Q[b] * v + Q[c] * w, y = Q[a + 1] * u + Q[b + 1] * v + Q[c + 1] * w, z = Q[a + 2] * u + Q[b + 2] * v + Q[c + 2] * w; const L = Math.hypot(x, y, z) || 1; x /= L; y /= L; z /= L; P[j] = P[a] * u + P[b] * v + P[c] * w + x * d[k]; P[j + 1] = P[a + 1] * u + P[b + 1] * v + P[c + 1] * w + y * d[k]; P[j + 2] = P[a + 2] * u + P[b + 2] * v + P[c + 2] * w + z * d[k]; if (fl[k]) Q[j] = Q[j + 1] = Q[j + 2] = 0; else { Q[j] = x; Q[j + 1] = y; Q[j + 2] = z; } }
+    for (let k = 0; k < t.length; k += 3) { const f0 = fl[t[k]], f1 = fl[t[k + 1]], f2 = fl[t[k + 2]]; if (!(f0 | f1 | f2)) continue; const a = o + t[k] * 3, b = o + t[k + 1] * 3, c = o + t[k + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const [j, f] of [[a, f0], [b, f1], [c, f2]]) if (f) { Q[j] += x; Q[j + 1] += y; Q[j + 2] += z; } }
+    for (let k = 0; k < M; k++) if (fl[k]) { const j = o + k * 3, L = Math.hypot(Q[j], Q[j + 1], Q[j + 2]) || 1; Q[j] /= L; Q[j + 1] /= L; Q[j + 2] /= L; }
+  }
+  function fitText() { const top = st.type.topo === 'sleeve' || st.type.topo === 'vest', e = Math.round((st.w * 2 - (top ? st.body.chest : st.body.waist)) * 10) / 10, n = top ? '가슴' : '허리'; let m = `${n} 여유 ${e > 0 ? '+' : ''}${e}cm, `; m += top ? (e < 0 ? '모델에게 작은 옷' : e < 8 ? '몸에 붙는 핏' : e < 18 ? '기본 핏' : e < 28 ? '여유 있는 핏' : '오버핏') : (e < -1 ? '모델에게 작은 옷' : e < 5 ? '허리에 맞음' : '허리가 커서 내려 입음'); $('fit').textContent = m; }
+  async function wear() { if (!st.sides.f) { toast('앞면 사진을 먼저 넣어 주세요.'); return false; } busy('패턴을 만들고 봉제하는 중'); await tick(); try { dress(); return true; } catch (e) { console.error(e); toast('외곽이 꼬여 옷을 만들지 못했습니다. 보정에서 점 위치를 확인하세요.'); return false; } finally { busy(); } }
+
+  /* ---------- 디테일: 특징 부분을 따로 찍어 합성하고 핀으로 보여 준다 ---------- */
+  const KIND = [['로고·자수', 45, .8], ['단추', 60, 3.5], ['지퍼', 65, 2], ['주머니', 50, 2], ['카라·넥라인', 35, 2.5], ['소매·밑단', 40, 1.5], ['봉제선', 60, .8], ['원단 결', 40, 0], ['라벨', 0, 0], ['기타', 30, 1]]; // 이름, 입체감, 두께(mm)
+  const edge = (d, u, v) => d.round ? .5 - Math.hypot(u - .5, v - .5) : Math.min(u, 1 - u, v, 1 - v);
+  const dt = $('dt'); let dsel = null, dmode = 'pos', dT = { k: 1, x: 0, y: 0, dpr: 1 }, dg = null;
+  const DS = () => st.details, dcur = () => DS().find(d => d.id === dsel);
+  function homo(a, b) { // a의 네 점 → b의 네 점(원근 변환)
+    const M = []; for (let i = 0; i < 4; i++) { const [x, y] = a[i], [u, v] = b[i]; M.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]); }
+    for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]]; if (Math.abs(M[c][c]) < 1e-9) return null; for (let r = 0; r < 8; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k < 9; k++) M[r][k] -= f * M[c][k]; } }
+    const h = M.map((r, i) => r[8] / r[i]); return (x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+  }
+  const fitC = (src, w, h, max) => { const k = Math.min(1, max / Math.max(w, h)), c = mk(w * k, h * k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; };
+  function hiPass(c) { // 밝기의 잔무늬만 남긴 높이(-1..1)
+    const w = c.width, h = c.height, s = mk(Math.max(2, w / 24), Math.max(2, h / 24)), b = mk(w, h); s.getContext('2d').imageSmoothingQuality = 'high'; s.getContext('2d').drawImage(c, 0, 0, s.width, s.height); b.getContext('2d').imageSmoothingQuality = 'high'; b.getContext('2d').drawImage(s, 0, 0, w, h);
+    const p = c.getContext('2d').getImageData(0, 0, w, h).data, q = b.getContext('2d').getImageData(0, 0, w, h).data, o = new Float32Array(w * h); for (let i = 0; i < o.length; i++) o[i] = G.clamp((p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11 - q[i * 4] * .3 - q[i * 4 + 1] * .59 - q[i * 4 + 2] * .11) / 70, -1, 1); return o;
+  }
+  function addDetail(img, video, o) {
+    const s = st.sides[o?.side || side] || st.sides.f, k = o?.side || (s === st.sides.b ? 'b' : 'f'), L = Object.values(s.lm), xs = L.map(p => p[0]), ys = L.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) * .4, w = (Math.max(...xs) - Math.min(...xs)) * .11, h = w * img.height / img.width;
+    const d = { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), kind: 0, name: KIND[0][0], memo: '', side: k, quad: [[cx - w, cy - h], [cx + w, cy - h], [cx + w, cy + h], [cx - w, cy + h]], src: [[0, 0], [img.width, 0], [img.width, img.height], [0, img.height]], img, video: video || null, dur: 0, t: 0, on: true, match: true, pin: true, relief: KIND[o?.kind || 0][1], thick: KIND[o?.kind || 0][2], round: o?.kind === 1, cm: 5, ...o };
+    DS().push(d); dsel = d.id; st.tex = true; return d;
+  }
+  for (const q of ['dP', 'dPc']) on(q, 'change', async e => { const F = [...e.target.files]; e.target.value = ''; for (const f of F) { const u = URL.createObjectURL(f); try { const im = new Image(); im.src = u; await im.decode(); dropSample(); addDetail(fitC(im, im.naturalWidth, im.naturalHeight, 1400)); } catch (_) { toast('이 사진 형식은 열 수 없습니다.'); } URL.revokeObjectURL(u); } dmode = 'src'; dui(); });
+  const dropSample = () => { if (st.details.some(d => d.sample)) st.details = st.details.filter(d => !d.sample); };
+  function grab(blob, t) { // 영상에서 한 장면 꺼내기
+    return new Promise((ok, no) => {
+      const u = URL.createObjectURL(blob), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; const end = (f, a) => { clearTimeout(tm); URL.revokeObjectURL(u); f(a); }, tm = setTimeout(() => end(no, new Error('timeout')), 15000);
+      v.onerror = () => end(no, new Error('video')); v.onloadedmetadata = async () => { try { await v.play(); v.pause(); } catch (_) { } const D = isFinite(v.duration) ? v.duration : 0; v.onseeked = () => setTimeout(() => end(ok, { img: fitC(v, v.videoWidth, v.videoHeight, 1400), dur: D }), 40); v.currentTime = Math.min(Math.max(0, D - .05), Math.max(.01, t * D)); }; v.src = u; v.load();
+    });
+  }
+  for (const q of ['dV', 'dVc']) on(q, 'change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; busy('디테일 영상을 여는 중'); try { const r = await grab(f, .3); dropSample(); addDetail(r.img, f, { dur: r.dur, t: .3 }); dmode = 'src'; dui(); } catch (_) { toast('영상을 읽지 못했습니다. 짧게 다시 찍어 주세요.'); } finally { busy(); } });
+  on('dT', 'change', async e => { const d = dcur(); if (!d?.video) return; busy('장면을 바꾸는 중'); try { const r = await grab(d.video, e.target.value / 100); d.img = r.img; d.t = e.target.value / 100; st.tex = true; } catch (_) { toast('이 장면을 읽지 못했습니다.'); } finally { busy(); ddraw(); } });
+  function dui() {
+    const d = dcur(); $('dList').replaceChildren(...DS().map((x, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${x.name}`; press(b, x.id === dsel); b.onclick = () => { dsel = x.id; side = st.sides[x.side] ? x.side : 'f'; dui(); }; return b; }));
+    $('dNo').hidden = DS().length > 0; $('dEd').hidden = !d; if (d) {
+      $('dN').value = d.name; $('dM').value = d.memo; $('dR').value = d.relief; $('dH').value = d.thick; press($('dRo'), d.round); $('dHw').hidden = $('dRo').hidden = d.kind === 7; $('dT').value = d.t * 100; $('dTw').hidden = !d.video; $('dC2').value = d.cm; const fab = d.kind === 7; $('dCw').hidden = !fab; $('dMa').hidden = fab; $('dOn').textContent = fab ? '옷 전체에 적용' : '옷에 합성';
+      press($('dOn'), d.on); press($('dMa'), d.match); press($('dPn'), d.pin); group([$('dSf'), $('dSb')], $(d.side === 'f' ? 'dSf' : 'dSb')); $('dSb').disabled = !st.sides.b; [...$('dK').children].forEach((b, i) => press(b, i === d.kind)); group([$('dPos'), $('dSrc')], $(dmode === 'pos' ? 'dPos' : 'dSrc')); outs();
+    } ddraw();
+  }
+  KIND.forEach(([n, r, th], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { const d = dcur(); if (!d) return; if (KIND.some(k => k[0] === d.name)) d.name = n; d.kind = i; d.relief = r; d.thick = th; d.round = i === 1; d.on = n !== '라벨'; st.tex = true; dui(); }; $('dK').append(b); });
+  for (const [i, k] of [['dOn', 'on'], ['dMa', 'match'], ['dPn', 'pin'], ['dRo', 'round']]) on(i, 'click', () => { const d = dcur(); d[k] = !d[k]; st.tex = true; dui(); });
+  for (const [i, k] of [['dSf', 'f'], ['dSb', 'b']]) on(i, 'click', () => { const d = dcur(); if (d.side !== k) { const W = st.sides.f.cv.width, W2 = st.sides[k].cv.width; d.side = k; d.quad = d.quad.map(p => [Math.min(p[0], W2), Math.min(p[1], st.sides[k].cv.height)]); } dmode = 'pos'; st.tex = true; dui(); });
+  for (const [i, m] of [['dPos', 'pos'], ['dSrc', 'src']]) on(i, 'click', () => { dmode = m; dui(); });
+  on('dN', 'input', e => { const d = dcur(); d.name = e.target.value.slice(0, 30); const b = $('dList').children[DS().indexOf(d)]; b.textContent = `${DS().indexOf(d) + 1}. ${d.name}`; }); on('dM', 'input', e => { dcur().memo = e.target.value.slice(0, 200); });
+  on('dH', 'input', e => { dcur().thick = +e.target.value; st.tex = true; }); on('dR', 'input', e => { dcur().relief = +e.target.value; st.tex = true; }); on('dC2', 'input', e => { if (+e.target.value > 0) { dcur().cm = +e.target.value; st.tex = true; } });
+  on('dDel', 'click', () => { st.details = DS().filter(d => d.id !== dsel); dsel = DS()[0]?.id || null; st.tex = true; dui(); });
+  on('dGo', 'click', () => go(5));
+  function ddraw() {
+    if (tab !== 4) return; const d = dcur(), dpr = Math.min(3, devicePixelRatio || 1), r = dt.getBoundingClientRect(), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W) return; if (dt.width !== W || dt.height !== H) { dt.width = W; dt.height = H; }
+    const x = dt.getContext('2d'), sr = d && dmode === 'src', im = sr ? d.img : (st.sides[d ? d.side : 'f'] || st.sides.f).cv, pad = 24 * dpr; let k = Math.min((W - 2 * pad) / im.width, (H - 2 * pad) / im.height), ox = (W - im.width * k) / 2, oy = (H - im.height * k) / 2;
+    if (dg && dg.hold) ({ k, ox, oy } = dg.hold); else if (!sr && $('dZ').getAttribute('aria-pressed') === 'true' && d) { const c = d.quad.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), s = Math.max(...d.quad.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))); k = Math.min(W, H) * .3 / s; ox = W / 2 - c[0] * k; oy = H / 2 - c[1] * k; }
+    dT = { k, x: ox, y: oy, dpr }; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#16130f'; x.fillRect(0, 0, W, H); x.setTransform(k, 0, 0, k, ox, oy); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0);
+    const Q = (q, act, n) => {
+      x.beginPath(); q.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.strokeStyle = '#000a'; x.lineWidth = 5 * dpr / k; x.stroke(); x.strokeStyle = act ? '#ff4a58' : '#ffd23e'; x.lineWidth = 2.5 * dpr / k; x.stroke();
+      if (n && !act) { x.fillStyle = '#ffd23e'; x.font = `700 ${15 * dpr / k}px sans-serif`; x.fillText(n, q[0][0], q[0][1] - 6 * dpr / k); } if (act) for (const p of q) { x.beginPath(); x.arc(p[0], p[1], 9 * dpr / k, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2.5 * dpr / k; x.strokeStyle = '#16130f'; x.stroke(); }
+    };
+    if (sr) Q(d.src, true); else {
+      if (d && d.on && d.kind !== 7) { // 합성될 모습 미리 보기(두 삼각형으로 근사)
+        const h = homo([[0, 0], [1, 0], [1, 1], [0, 1]], d.quad), g = homo([[0, 0], [1, 0], [1, 1], [0, 1]], d.src), N = 6; if (h && g) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) for (const t of [[[i, j], [i + 1, j], [i, j + 1]], [[i + 1, j + 1], [i, j + 1], [i + 1, j]]]) { const D = t.map(p => h(p[0] / N, p[1] / N)), S = t.map(p => g(p[0] / N, p[1] / N)), a = S[1][0] - S[0][0], b = S[1][1] - S[0][1], c = S[2][0] - S[0][0], e = S[2][1] - S[0][1], det = a * e - b * c || 1e-9, f = (u, v, w) => [((v - u) * e - (w - u) * b) / det, ((w - u) * a - (v - u) * c) / det], X = f(D[0][0], D[1][0], D[2][0]), Y = f(D[0][1], D[1][1], D[2][1]); x.save(); x.beginPath(); D.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.clip(); x.transform(X[0], Y[0], X[1], Y[1], D[0][0] - X[0] * S[0][0] - X[1] * S[0][1], D[0][1] - Y[0] * S[0][0] - Y[1] * S[0][1]); x.drawImage(d.img, 0, 0); x.restore(); }
+      }
+      DS().forEach((q, i) => { if (q !== d && q.side === (d ? d.side : 'f') && q.kind !== 7) Q(q.quad, false, String(i + 1)); }); if (d) Q(d.quad, true);
+    }
+    $('tag').textContent = !d ? '특징 부분 사진이나 영상을 추가하세요' : d.kind === 7 && !sr ? '핀이 놓일 자리입니다. 원단 결은 옷 전체에 들어갑니다' : sr ? '네 점으로 쓸 부분만 감싸세요' : '네 점을 옷의 같은 부분에 맞추세요';
+  }
+  const dpos = e => { const r = dt.getBoundingClientRect(); return [((e.clientX - r.left) * dT.dpr - dT.x) / dT.k, ((e.clientY - r.top) * dT.dpr - dT.y) / dT.k]; };
+  on(dt, 'pointerdown', e => {
+    const p = dpos(e), d = dcur(); if (!d) return; const q = dmode === 'src' ? d.src : d.quad, R = 30 * dT.dpr / dT.k; let b = -1, m = R * R; q.forEach((a, i) => { const s = (a[0] - p[0]) ** 2 + (a[1] - p[1]) ** 2; if (s < m) { m = s; b = i; } });
+    const h = homo(q, [[0, 0], [1, 0], [1, 1], [0, 1]]), uv = h ? h(...p) : [9, 9], in_ = uv[0] > 0 && uv[0] < 1 && uv[1] > 0 && uv[1] < 1;
+    if (b < 0 && !in_) { if (dmode === 'pos') { const o = DS().find(o => { if (o === d || o.side !== d.side) return false; const g = homo(o.quad, [[0, 0], [1, 0], [1, 1], [0, 1]]), u = g ? g(...p) : [9, 9]; return u[0] > 0 && u[0] < 1 && u[1] > 0 && u[1] < 1; }); if (o) { dsel = o.id; dui(); } } return; }
+    try { dt.setPointerCapture(e.pointerId); } catch (_) { } dg = { q, i: in_ && m > R * R * .3 ? -1 : b, p, o: q.map(a => a.slice()), hold: { k: dT.k, ox: dT.x, oy: dT.y } };
+  });
+  on(dt, 'pointermove', e => { if (!dg) return; const p = dpos(e), d = dcur(), im = dmode === 'src' ? d.img : st.sides[d.side].cv, cl = a => [G.clamp(a[0], 0, im.width), G.clamp(a[1], 0, im.height)]; dg.q.forEach((a, i) => { if (dg.i < 0 || dg.i === i) { const n = cl([dg.o[i][0] + p[0] - dg.p[0], dg.o[i][1] + p[1] - dg.p[1]]); a[0] = n[0]; a[1] = n[1]; } }); st.tex = true; ddraw(); });
+  const dup = () => { if (dg) { dg = null; ddraw(); } }; on(dt, 'pointerup', dup); on(dt, 'pointercancel', dup); on('dZ', 'click', () => { press($('dZ'), $('dZ').getAttribute('aria-pressed') !== 'true'); dmode = 'pos'; dui(); });
+  const dscale = f => { const d = dcur(), c = d.quad.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]); d.quad.forEach(p => { p[0] = c[0] + (p[0] - c[0]) * f; p[1] = c[1] + (p[1] - c[1]) * f; }); dmode = 'pos'; st.tex = true; dui(); }; on('dBig', 'click', () => dscale(1.12)); on('dSml', 'click', () => dscale(1 / 1.12));
+
+  // 디테일을 옷감 이미지와 높이 지도에 굽는다
+  function bake() {
+    const C = atlas.height, X = atlas.getContext('2d', { willReadFrequently: true }), hm = mk(C * 2, C), Y = hm.getContext('2d', { willReadFrequently: true }); Y.fillStyle = 'rgb(128,128,128)'; Y.fillRect(0, 0, C * 2, C); let any = false;
+    for (const d of DS()) if (d.on && d.kind === 7 && d.relief) {
+      const x0 = Math.min(...d.src.map(p => p[0])), y0 = Math.min(...d.src.map(p => p[1])), w = Math.max(...d.src.map(p => p[0])) - x0, h = Math.max(...d.src.map(p => p[1])) - y0; if (w < 8 || h < 8) continue; const c = mk(Math.min(512, w), Math.min(512, w) * h / w); c.getContext('2d').drawImage(d.img, x0, y0, w, h, 0, 0, c.width, c.height); const hp = hiPass(c), t = mk(c.width * 2, c.height * 2), z = t.getContext('2d'), im = z.createImageData(c.width, c.height); for (let i = 0; i < hp.length; i++) { const v = 128 + hp[i] * 127 * Math.min(1.6, d.relief / 50); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } const o = mk(c.width, c.height); o.getContext('2d').putImageData(im, 0, 0);
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { z.setTransform(sx, 0, 0, sy, sx < 0 ? t.width : 0, sy < 0 ? t.height : 0); z.drawImage(o, 0, 0); } // 거울 반복으로 이음새를 없앤다
+      const pt = Y.createPattern(t, 'repeat'); [['f', 0], ['b', 1]].forEach(([k, i]) => { const s = st.sides[k] || st.sides.f, R = REFW[st.type.topo], pc = Math.abs(s.lm[R[0]][0] - s.lm[R[1]][0]) / st.w, m = new DOMMatrix([pc * d.cm / c.width * C / cell[i][2], 0, 0, pc * d.cm / c.width * C / cell[i][3], C * i, 0]); pt.setTransform(m); Y.fillStyle = pt; Y.fillRect(C * i, 0, C, C); }); any = true;
+    }
+    if (bakeSides(X, Y, C)) any = true;
+    for (const d of DS()) {
+      if (!d.on || d.kind === 7 || !st.sides[d.side]) continue; const i = d.side === 'b' ? 1 : 0, c = cell[i], q = d.quad.map(p => [(p[0] - c[0]) / c[2] * C, (p[1] - c[1]) / c[3] * C]), x0 = Math.max(0, Math.floor(Math.min(...q.map(p => p[0])))), y0 = Math.max(0, Math.floor(Math.min(...q.map(p => p[1])))), x1 = Math.min(C, Math.ceil(Math.max(...q.map(p => p[0])))), y1 = Math.min(C, Math.ceil(Math.max(...q.map(p => p[1])))), w = x1 - x0, h = y1 - y0; if (w < 3 || h < 3) continue;
+      const U = [[0, 0], [1, 0], [1, 1], [0, 1]], toU = homo(q, U), toS = homo(U, d.src); if (!toU || !toS) continue;
+      // 원본을 합성 크기에 맞춰 먼저 줄여 계단 현상을 막는다
+      const sw = Math.max(Math.hypot(d.src[1][0] - d.src[0][0], d.src[1][1] - d.src[0][1]), 1), f = Math.min(1, Math.max(.05, w / sw * 1.2)), S = mk(d.img.width * f, d.img.height * f), sx = S.getContext('2d', { willReadFrequently: true }); sx.imageSmoothingQuality = 'high'; sx.drawImage(d.img, 0, 0, S.width, S.height); const sp = sx.getImageData(0, 0, S.width, S.height).data, hp = d.relief ? hiPass(S) : null;
+      const I = X.getImageData(x0 + C * i, y0, w, h), J = Y.getImageData(x0 + C * i, y0, w, h), a = I.data, b = J.data, col = new Float32Array(w * h * 4), hh = new Float32Array(w * h), A = [0, 0, 0], B = [0, 0, 0]; let n = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const [u, v] = toU(x0 + x + .5, y0 + y + .5); if (!(u > 0 && u < 1 && v > 0 && v < 1)) continue; const e = edge(d, u, v); if (e <= 0) continue; const [px, py] = toS(u, v), fx = G.clamp(px * f - .5, 0, S.width - 1.001), fy = G.clamp(py * f - .5, 0, S.height - 1.001), ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, k = iy * S.width + ix, r = S.width > 1 ? 1 : 0, dn = S.height > 1 ? S.width : 0, o = (y * w + x) * 4, bl = g => (g(k) * (1 - tx) + g(k + r) * tx) * (1 - ty) + (g(k + dn) * (1 - tx) + g(k + dn + r) * tx) * ty;
+        for (let c3 = 0; c3 < 3; c3++) col[o + c3] = bl(j => sp[j * 4 + c3]); const ed = Math.min(1, e / .06); col[o + 3] = ed * ed * (3 - 2 * ed); if (hp) hh[o / 4] = bl(j => hp[j]); if (e < .12) { for (let c3 = 0; c3 < 3; c3++) { A[c3] += a[o + c3]; B[c3] += col[o + c3]; } n++; }
+      }
+      const g = [0, 1, 2].map(k => d.match && n ? G.clamp((A[k] / n + 6) / (B[k] / n + 6), .4, 2.5) : 1), rl = Math.min(1.8, d.relief / 50);
+      for (let o = 0; o < col.length; o += 4) { const al = col[o + 3]; if (!al) continue; for (let k = 0; k < 3; k++) a[o + k] = a[o + k] * (1 - al) + Math.min(255, col[o + k] * g[k]) * al; if (rl) { const v = 128 + hh[o / 4] * 127 * rl; b[o] = b[o + 1] = b[o + 2] = b[o] * (1 - al) + v * al; any = true; } }
+      X.putImageData(I, x0 + C * i, y0); Y.putImageData(J, x0 + C * i, y0);
+    }
+    view.bump(any ? hm : null); hm.width = hm.height = 1; st.tex = false;
+  }
+  const REFW = { sleeve: ['armpitL', 'armpitR'], vest: ['armpitL', 'armpitR'], skirt: ['waistL', 'waistR'], pants: ['waistL', 'waistR'] };
+
+  // 3D 위의 핀
+  let pins = [];
+  function mkPins() {
+    pins = []; closeCard(); if (gm) for (const d of DS()) { if (!d.pin) continue; const s = d.side === 'b' ? 1 : 0, c = d.quad.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), U = gm.rend.uv; let b = -1, m = 1e12; for (let i = 0; i < U.length; i += 3) if (U[i + 2] === s) { const q = (U[i] - c[0]) ** 2 + (U[i + 1] - c[1]) ** 2; if (q < m) { m = q; b = i / 3; } } if (b >= 0) pins.push({ d, v: b }); }
+    $('pins').replaceChildren(...pins.map((p, i) => { const b = document.createElement('button'); b.textContent = DS().indexOf(p.d) + 1; b.setAttribute('aria-label', p.d.name); b.onclick = () => openPin(p); p.el = b; return b; }));
+    $('tour').hidden = !pins.length; $('xTour').hidden = !pins.length;
+  }
+  function putPins() { if (!pins.length) return; const w = gc.clientWidth, h = gc.clientHeight; for (const p of pins) { const k = p.v * 3, P = [rPos[k], rPos[k + 1], rPos[k + 2]], s = view.project(P), E = view.eye, f = (E[0] - P[0]) * rNor[k] + (E[1] - P[1]) * rNor[k + 1] + (E[2] - P[2]) * rNor[k + 2]; const ok = showPins && !card && !exA && f > .12 && s[0] > 0 && s[0] < 1 && s[1] > 0 && s[1] < 1; p.el.hidden = !ok; if (ok) p.el.style.transform = `translate(${s[0] * w - 22}px,${s[1] * h - 22}px)`; } }
+  let showPins = true, mvc = null, card = null;
+  const camNow = () => ({ yaw: view.yaw, pitch: view.pitch, zoom: view.zoom, tx: view.tx, ty: view.ty, tz: view.tz }), camSet = c => Object.assign(view, c), camMix = (a, b, t) => { t = G.clamp(t, 0, 1); t = t * t * (3 - 2 * t); let dy = (b.yaw - a.yaw) % (2 * Math.PI); if (dy > Math.PI) dy -= 2 * Math.PI; if (dy < -Math.PI) dy += 2 * Math.PI; const o = {}; for (const k in a) o[k] = k === 'yaw' ? a.yaw + dy * t : k === 'zoom' ? a.zoom * Math.pow(b.zoom / a.zoom, t) : G.lerp(a[k], b[k], t); return o; };
+  const camPin = p => { const k = p.v * 3; return { yaw: Math.atan2(rNor[k], rNor[k + 2]) * .8 + (p.d.side === 'b' ? .2 * Math.PI * Math.sign(rNor[k] || 1) : 0), pitch: .05, zoom: 4.2, tx: rPos[k], ty: rPos[k + 1], tz: rPos[k + 2] }; }, camFull = () => mode === 'form' && sim ? { yaw: .35, pitch: .06, zoom: G.clamp(body.H * .98 / (st.l / 100 + .16), 1, 2), tx: 0, ty: sim.yT - st.l / 200, tz: 0 } : { yaw: .35, pitch: .06, zoom: 1, tx: 0, ty: body.H * .5, tz: 0 };
+  const fly = to => { spin = false; press($('spin'), false); mvc = { a: camNow(), b: to, t0: performance.now() }; };
+  let cardU = null; const closeCard = () => { card = null; $('card').hidden = true; $('cardM').replaceChildren(); if (cardU) { URL.revokeObjectURL(cardU); cardU = null; } };
+  function media(d) { if (d.video) { const v = document.createElement('video'); cardU ||= URL.createObjectURL(d.video); v.src = cardU; v.muted = v.loop = v.playsInline = v.controls = true; v.play().catch(() => { }); return v; } const c = mk(d.img.width, d.img.height); c.getContext('2d').drawImage(d.img, 0, 0); return c; }
+  function openPin(p) { closeCard(); card = p; { const c = camPin(p); c.ty -= .05; fly(c); } $('cardM').append(media(p.d)); $('cardN').textContent = p.d.name; $('cardT').textContent = p.d.memo; $('cardT').hidden = !p.d.memo; $('card').hidden = false; }
+  on('cardX', 'click', () => { closeCard(); fly(camFull()); }); on('tour', 'click', () => { const i = pins.indexOf(card); openPin(pins[(i + 1) % pins.length]); });
+
+
+  /* ---------- 화면 전환 ---------- */
+  async function go(t) {
+    if (t === 2 && !st.sides.f) { toast('앞면 사진을 먼저 넣어 주세요.'); t = 1; }
+    if (t === 4 && !st.sides.f) { toast('앞면 사진을 먼저 넣어 주세요.'); t = 1; }
+    const d3 = t === 3 || t === 5; let fresh = false; if (d3) {
+      if (!st.sides.f) { toast('앞면 사진을 먼저 넣어 주세요.'); t = 1; }
+      else { const m = t === 5 ? 'form' : 'wear', ch = m !== mode; mode = m; ex = 0; exA = null; $('ex').value = 0; outs();
+        if (st.dirty) { if (!await wear()) t = 2; else fresh = true; } else if (ch || st.tex) { busy(ch ? (m === 'wear' ? '마네킹에 입히는 중' : '옷만 3D로 만드는 중') : '디테일을 3D에 반영하는 중'); await tick(); try { if (ch) setBody(); if (st.tex) tintIt(); if (ch) { drape(); fresh = true; } } finally { busy(); } } }
+    }
+    const v3 = t === 3 || t === 5; tab = t; for (const i of [1, 2, 3, 4, 5]) $('p' + i).hidden = i !== t; $('gl').hidden = !v3; $('side3').hidden = !v3; ed.hidden = t !== 2; dt.hidden = t !== 4; $('pins').hidden = !v3; closeCard(); $('slots').hidden = t !== 1; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', +b.dataset.t === t)); $('panel').scrollTop = 0;
+    if (v3) { vis(); if (fresh) { frame('full'); if (t === 5) assemble(); } if (t === 5) summary(); }
+    $('tag').hidden = t === 1; if (t === 2) { etag(); setSd(side); } if (t === 4) { if (!dcur()) dsel = DS()[0]?.id || null; dui(); } if (t === 3 || t === 5) tagT(); ref = true;
+  }
+  const tagT = () => $('tag').textContent = (st.sample ? '예시 옷, ' : '') + (mode === 'form' ? '옷만 3D' : '마네킹 착용');
+  function summary() { const s = G.TOPO[st.type.topo].filter(s => s[2] === 1).length, d = DS().filter(d => d.on).length; $('sum').textContent = `앞판과 뒤판, 봉제선 ${s}곳, 반영된 디테일 ${d}개, 옆면 ${['l', 'r'].filter(k => st.sl[k]?.on).length}곳${st.slit.L || st.slit.R ? ', 옆트임 있음' : ''}. 단면 ${st.w}cm, 총장 ${st.l}cm`; }
+  function assemble() { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; view.yaw = .8; ex = 1; exA = performance.now(); }
+  on('mk', 'click', () => { if (!gm) return; $('ex').value = 0; outs(); drape(); frame('full'); assemble(); }); on('ex', 'input', e => { exA = null; ex = e.target.value / 100; if (sim) { sync(); view.upd('cloth', rPos, rNor); ref = true; tagT(); } });
+  on('toDress', 'click', () => go(3)); on('toForm', 'click', () => go(5));
+  document.querySelectorAll('nav button').forEach(b => on(b, 'click', () => go(+b.dataset.t))); on('toFix', 'click', () => go(2)); on('toWear', 'click', () => { st.dirty = true; go(5); });
+  const subs = [...$('sub').children]; subs.forEach(b => on(b, 'click', () => { group(subs, b); for (const s of 'mfbx') $('s-' + s).hidden = s !== b.dataset.s; }));
+
+  /* ---------- 조절 ---------- */
+  const UN = { dH: 'mm', ex: '%', dR: '', dT: '%', arm: '°', wind: '', warm: '', sens: '', br: '' }; const outs = () => document.querySelectorAll('.sl').forEach(l => { const i = l.querySelector('input'); l.querySelector('output').textContent = i.value + (i.dataset.u || UN[i.id] || ''); }); document.addEventListener('input', e => { if (e.target.type === 'range') outs(); });
+  const BS = [['height', '키', 145, 195], ['chest', '가슴둘레', 74, 125], ['waist', '허리둘레', 56, 115], ['hip', '엉덩이둘레', 80, 125], ['shoulder', '어깨너비', 34, 52]];
+  BS.forEach(([k, n, a, b]) => { const l = document.createElement('label'); l.className = 'sl'; l.innerHTML = `${n}<input type="range" id="b-${k}" data-u="cm" min="${a}" max="${b}" step="1"><output></output>`; $('bodyS').append(l); on('b-' + k, 'change', e => { st.body[k] = +e.target.value; group([...$('presets').children], null); rebody(); }); });
+  const bodyUI = () => { BS.forEach(([k]) => $('b-' + k).value = st.body[k]); outs(); };
+  async function rebody() { busy('모델 체형을 바꾸는 중'); await tick(); try { mode = 'wear'; setBody(); drape(); frame('full', true); } finally { busy(); } }
+  PRE.forEach((p, i) => { const b = document.createElement('button'); b.textContent = p.n; press(b, !i); b.onclick = () => { st.body = { ...p }; group([...$('presets').children], b); bodyUI(); rebody(); }; $('presets').append(b); });
+  on('arm', 'input', e => { if (sim) { sim.target = +e.target.value * Math.PI / 180; sim.woke = sim.t; sim.wake(); } }); on('wind', 'input', e => { if (sim) { sim.wind = +e.target.value * .09; sim.woke = sim.t; sim.wake(); } }); on('warm', 'input', e => { view.warm = e.target.value / 100; ref = true; });
+  const LOOK = { cotton: [.22, .02], knit: [.42, 0], silk: [.35, .55], denim: [.12, .03], leather: [.1, .6] };
+  function setFab(f) { st.fab = f; [...$('fabs').children].forEach(b => press(b, b.dataset.f === f)); if (view) [view.sheen, view.gloss] = LOOK[f]; ref = true; if (sim) { sim.fab = G.FABRIC[f]; sim.woke = sim.t; sim.wake(); } }
+  for (const f in G.FABRIC) { const b = document.createElement('button'); b.dataset.f = f; b.textContent = G.FABRIC[f].name; b.onclick = () => setFab(f); $('fabs').append(b); }
+  function setTint(c, el) { st.tint = c; group([...$('tints').querySelectorAll('button')], el || null); tintIt(); }
+  TINT.forEach(c => { const b = document.createElement('button'); if (c) { b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', '색상 ' + c); } else { b.className = 'btn'; b.textContent = '원래 색'; } press(b, !c); b.onclick = () => setTint(c, b); $('tints').append(b); });
+  { const i = document.createElement('input'); i.type = 'color'; i.value = '#2f6f6a'; i.id = 'tintC'; i.setAttribute('aria-label', '색상 직접 고르기'); on(i, 'change', () => setTint(i.value)); $('tints').append(i); }
+  BG.forEach(([n, c], i) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = n; press(b, !i); b.onclick = () => { view.bg = c; st.bg = i; group([...$('bgs').children], b); if (n.startsWith('크로마')) { showF = false; vis(); press($('shF'), false); } ref = true; }; $('bgs').append(b); });
+  on('shB', 'click', () => { showM = !showM; vis(); press($('shB'), showM); }); on('shP', 'click', () => { showPins = !showPins; press($('shP'), showPins); ref = true; }); on('shF', 'click', () => { showF = !showF; vis(); press($('shF'), showF); }); on('again', 'click', drapeSafe); function drapeSafe() { if (gm) drape(); }
+
+  /* ---------- 카메라 ---------- */
+  function frame(k, keep) { mvc = null; closeCard(); view.tx = view.tz = 0; const H = body.H, t = st.type.topo, up = t === 'sleeve' || t === 'vest'; if (k === 'full') { const c = camFull(); if (keep) { delete c.yaw; delete c.pitch; } camSet(c); } if (k === 'near') { view.zoom = st.l > 85 ? 1.35 : 2.1; view.ty = up ? sim.yT - st.l / 200 : sim.yT - st.l / 210; } if (k === 'front') { view.yaw = 0; view.pitch = .03; } if (k === 'back') { view.yaw = Math.PI; view.pitch = .03; } ref = true; }
+  document.querySelectorAll('[data-z]').forEach(b => on(b, 'click', () => frame(b.dataset.z))); on('spin', 'click', () => { spin = !spin; press($('spin'), spin); });
+  const gc = $('gl'), P = new Map(); let pd = 0;
+  on(gc, 'pointerdown', e => { P.set(e.pointerId, [e.clientX, e.clientY]); try { gc.setPointerCapture(e.pointerId); } catch (_) { } pd = 0; });
+  on(gc, 'pointermove', e => { const o = P.get(e.pointerId); if (!o || recording) return; mvc = null; const n = [e.clientX, e.clientY]; if (P.size === 1) { view.yaw -= (n[0] - o[0]) * .009; view.pitch = G.clamp(view.pitch + (n[1] - o[1]) * .005, -.35, 1.1); } P.set(e.pointerId, n); if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) view.zoom = G.clamp(view.zoom * d / pd, .7, 6); view.ty = G.clamp(view.ty + (n[1] - o[1]) * .0022 / view.zoom, .05, body.H); pd = d; } ref = true; });
+  for (const n of ['pointerup', 'pointercancel']) on(gc, n, e => { P.delete(e.pointerId); pd = 0; }); on(gc, 'wheel', e => { e.preventDefault(); view.zoom = G.clamp(view.zoom * Math.exp(-e.deltaY * .0012), .7, 6); ref = true; }, { passive: false });
+
+  /* ---------- 저장 ---------- */
+  let dl = null, dlR = window.claude?.use ? window.claude.use('downloads').then(d => dl = d, () => null) : Promise.resolve(null);
+  async function save(name, data, type) {
+    if (!dl) await Promise.race([dlR, new Promise(r => setTimeout(r, 4000))]);
+    const blob = data instanceof Blob ? data : new Blob([data], { type });
+    if (dl) { try { await dl.save({ filename: name, data: blob }); toast('저장했습니다.'); } catch (e) { toast(e.code === 'declined' ? '저장을 취소했습니다.' : '여기서는 저장할 수 없습니다. 사파리에서 이 페이지를 열어 다시 시도하세요.'); } return; }
+    if (window.claude) return toast('여기서는 저장할 수 없습니다. 사파리에서 이 페이지를 열어 다시 시도하세요.');
+    // 독립 실행판(아이폰): 공유 시트로 사진 앱이나 파일 앱에 저장한다. 공유는 누르는 순간에만 되므로 버튼을 한 번 더 받는다
+    const file = new File([blob], name, { type: blob.type || type }); let can = false; try { can = /iPhone|iPad|Android/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] }); } catch (_) { }
+    if (can) { $('dSn').textContent = `${name} (${(blob.size / 1048576).toFixed(1)}MB)`; $('dSg').onclick = async () => { try { await navigator.share({ files: [file] }); $('dS').close(); } catch (e) { if (e.name !== 'AbortError') toast('저장하지 못했습니다. 다시 눌러 주세요.'); } }; $('dS').showModal(); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+  }
+  const wh = () => st.asp === '169' ? [1920, 1080] : [1080, 1920]; on('a169', 'click', () => { st.asp = '169'; group([$('a169'), $('a916')], $('a169')); }); on('a916', 'click', () => { st.asp = '916'; group([$('a169'), $('a916')], $('a916')); });
+  async function still(clear) { recording = true; try { view.resize(...wh()); view.draw(clear); const b = await new Promise(r => gc.toBlob(r, 'image/png')); recording = false; ref = true; await save(clear ? '옷_투명배경.png' : '옷_사진.png', b); } finally { recording = false; ref = true; } }
+  on('xPng', 'click', () => still(false)); on('xCut', 'click', () => still(true));
+  async function film3(name, DUR, path) {
+    if (!window.MediaRecorder || !gc.captureStream) return toast('이 브라우저는 영상 저장을 지원하지 않습니다.'); const mt = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); if (!mt) return toast('이 브라우저는 영상 저장을 지원하지 않습니다.');
+    recording = true; gc.classList.add('fit'); view.resize(...wh()); const c0 = camNow(), ch = []; let blob; const note = $('tag').textContent;
+    try {
+      const s = gc.captureStream(30), r = new MediaRecorder(s, { mimeType: mt, videoBitsPerSecond: 16e6 }); r.ondataavailable = e => e.data.size && ch.push(e.data); const end = new Promise(k => r.onstop = k); view.draw(); r.start(500); const t0 = performance.now();
+      await new Promise(k => { const f = () => { const t = (performance.now() - t0) / DUR; if (t >= 1 || document.hidden) return k(); if (sim && !sim.asleep) physics(1 / 60); camSet(path(t, c0)); view.draw(); $('tag').textContent = `녹화 중 ${Math.ceil((1 - t) * DUR / 1000)}초`; requestAnimationFrame(f); }; f(); });
+      r.stop(); await end; s.getTracks().forEach(t => t.stop()); blob = new Blob(ch, { type: mt.split(';')[0] });
+    } catch (e) { toast('영상을 만들지 못했습니다. 화면을 켜 둔 채 다시 시도하세요.'); } finally { recording = false; gc.classList.remove('fit'); camSet(c0); $('tag').textContent = note; ref = true; }
+    if (blob?.size) await save(name + (mt.includes('mp4') ? '.mp4' : '.webm'), blob);
+  }
+  on('xVid2', 'click', () => film3('옷만_360회전', 8000, (t, c) => ({ ...c, yaw: c.yaw + t * 2 * Math.PI }))); on('xCut2', 'click', () => still(true)); on('xVid', 'click', () => film3('옷_360회전', 8000, (t, c) => ({ ...c, yaw: c.yaw + t * 2 * Math.PI })));
+  on('xTour', 'click', () => { const K = [camFull(), ...pins.map(camPin), camFull()], n = K.length - 1, HOLD = 1700, MV = 1300, D = 800 + n * (HOLD + MV); film3('옷_디테일순회', D, t => { const s = Math.max(0, t * D - 800), i = Math.min(n - 1, s / (HOLD + MV) | 0); return camMix(K[i], K[i + 1], (s - i * (HOLD + MV)) / MV); }); });
+  for (const q of ['x3d', 'x3d2']) on(q, 'click', async () => {
+    if (!gm) return; exA = null; if (ex) { ex = 0; $('ex').value = 0; outs(); } sync(); view.upd('cloth', rPos, rNor); busy('3D 파일을 만드는 중'); await tick();
+    try {
+      const jb = await new Promise(r => atlas.toBlob(r, 'image/jpeg', .93)), jpg = new Uint8Array(await jb.arrayBuffer()), n = gm.uv3.length / 3, uv = new Float32Array(n * 2); for (let i = 0; i < n; i++) { uv[i * 2] = (gm.uv3[i * 3] + gm.uv3[i * 3 + 2]) / 2; uv[i * 2 + 1] = gm.uv3[i * 3 + 1]; }
+      const M = [{ name: 'garment', pos: rPos, nor: rNor, uv, idx: gm.idx, img: jpg }]; if (view.showBody) { const col = view.skin; M.push({ name: 'body', ...body.mesh, uv: null, color: col }); let L = body.armMesh.idx, R = L.slice(); for (let i = 0; i < R.length; i += 3) { const t = R[i]; R[i] = R[i + 1]; R[i + 1] = t; } for (const [s, ix] of [[-1, R], [1, L]]) M.push({ name: s < 0 ? 'armL' : 'armR', ...body.armWorld(s, body.armMesh.pos, body.armMesh.nor), uv: null, idx: ix, color: col }); }
+      const z = G.zip([['garment.glb', G.glb(M)], ['garment.usdz', G.usdz(M)]]); busy(); await save(mode === 'form' ? '옷만_3D.zip' : '착용_3D.zip', z, 'application/zip');
+    } catch (e) { console.error(e); toast('3D 파일을 만들지 못했습니다.'); } finally { busy(); }
+  });
+
+  /* ---------- 옷장 ---------- */
+  const DB = () => new Promise((r, j) => { const q = indexedDB.open('garment-studio', 1); q.onupgradeneeded = () => q.result.createObjectStore('c', { keyPath: 'id' }); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
+  const tx = async (m, f) => { const d = await DB(); return new Promise((r, j) => { const t = d.transaction('c', m), q = f(t.objectStore('c')); t.oncomplete = () => { r(q.result); d.close(); }; t.onerror = t.onabort = () => j(t.error); }); };
+  const maskS = m => { const o = []; let v = 0, c = 0; for (const x of m) { if (x === v) c++; else { o.push(c); v = x; c = 1; } } o.push(c); return o; }, maskL = (r, n) => { const m = new Uint8Array(n); let i = 0, v = 0; for (const c of r) { if (v) m.fill(1, i, i + c); i += c; v ^= 1; } return m; };
+  function pack() {
+    const f = s => s && { img: s.cv.toDataURL('image/jpeg', .9), lm: s.lm, mask: maskS(s.mask), mw: s.mw, mh: s.mh, mk: s.mk, sens: s.sens, cover: s.cover }; const t = mk(300, 340), r = gc; view.draw(); const k = Math.max(300 / r.width, 340 / r.height); t.getContext('2d').drawImage(r, (300 - r.width * k) / 2, (340 - r.height * k) / 2, r.width * k, r.height * k);
+    return { v: 1, id: Date.now(), name: st.type.n, thumb: t.toDataURL('image/jpeg', .8), type: st.type.id, w: st.w, l: st.l, sym: st.sym, vneck: st.vneck, straight: st.straight, fab: st.fab, tint: st.tint, body: st.body, fine: st.fine, slit: st.slit, sl: Object.fromEntries(Object.entries(st.sl).map(([k, f]) => [k, { ...f, cv: undefined, img: f.cv.toDataURL('image/jpeg', .92) }])), details: DS().map(d => ({ ...d, img: d.img.toDataURL('image/jpeg', .92) })), f: f(st.sides.f), b: f(st.sides.b) };
+  }
+  async function unpack(o) {
+    const t = TYPES.find(t => t.id === o.type); if (!t || !o.f?.img?.startsWith('data:image/')) throw new Error('format');
+    const un = async (s, isB) => { if (!s) return null; const im = new Image(); im.src = s.img; await im.decode(); const c = mk(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0); const r = { cv: c, isB, lm: s.lm, mw: s.mw, mh: s.mh, mk: s.mk, sens: s.sens, cover: s.cover, mask: maskL(s.mask, s.mw * s.mh) }; recon(r); return r; }; const f = await un(o.f, false), b = await un(o.b, true);
+    const ds = []; for (const d of Array.isArray(o.details) ? o.details : []) { if (!String(d.img).startsWith('data:image/')) continue; const im = new Image(); im.src = d.img; await im.decode(); let v = d.video; if (typeof v === 'string') v = v.startsWith('data:video/') ? await (async s => { const b = atob(s.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < u.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], { type: s.slice(5, s.indexOf(';')) }); })(v) : null; ds.push({ ...d, thick: +(d.thick ?? KIND[d.kind]?.[2] ?? 0), round: !!d.round, img: fitC(im, im.naturalWidth, im.naturalHeight, 1400), video: v instanceof Blob ? v : null, sample: false }); } st.details = ds; dsel = null; st.sl = {}; for (const k of ['l', 'r']) { const f = o.sl?.[k]; if (!String(f?.img).startsWith('data:image/')) continue; const im = new Image(); im.src = f.img; await im.decode(); st.sl[k] = { cv: fitC(im, im.naturalWidth, im.naturalHeight, 1600), q: f.q.map(p => [+p[0], +p[1]]), on: !!f.on, match: !!f.match }; } st.slit = { L: +o.slit?.L || 0, R: +o.slit?.R || 0 }; $('slL').value = st.slit.L; $('slR').value = st.slit.R; st.fine = !!o.fine; press($('fine'), st.fine);
+    setType(t); st.sides = { f, b }; st.sample = false; Object.assign(st, { w: +o.w || t.w, l: +o.l || t.l, sym: !!o.sym, vneck: !!o.vneck, straight: !!o.straight, tint: /^#[0-9a-f]{6}$/i.test(o.tint) ? o.tint : null }); if (G.FABRIC[o.fab]) setFab(o.fab); for (const [k] of BS) if (+o.body?.[k]) st.body[k] = +o.body[k]; st.body.sex = o.body?.sex === 'm' ? 'm' : 'f';
+    press($('sym'), st.sym); press($('vneck'), st.vneck); press($('strt'), st.straight); [...$('tints').querySelectorAll('button')].forEach((b, i) => press(b, TINT[i] === st.tint)); group([...$('presets').children], null); bodyUI(); dims(); frames = []; film(); slots(); st.dirty = true; await go(5);
+  }
+  async function closet() {
+    let L = []; try { L = await tx('readonly', s => s.getAll()); } catch (e) { } const box = $('list'); box.replaceChildren(); if (!L.length) { const p = document.createElement('p'); p.style.gridColumn = '1/-1'; p.textContent = '아직 보관한 옷이 없습니다. 입히기 > 저장에서 옷장에 넣을 수 있습니다.'; box.append(p); }
+    L.sort((a, b) => b.id - a.id).forEach(o => { const d = document.createElement('div'), im = new Image(), n = document.createElement('input'), r = document.createElement('div'), a = document.createElement('button'), x = document.createElement('button'); im.src = o.thumb; im.alt = o.name; n.value = o.name; n.setAttribute('aria-label', '이름'); n.onchange = () => { o.name = n.value; tx('readwrite', s => s.put(o)).catch(() => toast('이름을 저장하지 못했습니다.')); }; r.className = 'row'; r.style.border = 0; a.textContent = '입히기'; x.textContent = '삭제'; a.onclick = async () => { $('dC').close(); busy('옷을 꺼내는 중'); try { await unpack(o); } catch (e) { toast('이 옷을 열지 못했습니다.'); } finally { busy(); } }; x.onclick = async () => { if (x.dataset.y) { await tx('readwrite', s => s.delete(o.id)); closet(); } else { x.dataset.y = 1; x.textContent = '정말 삭제'; } }; r.append(a, x); d.append(im, n, r); box.append(d); });
+  }
+  on('closet', 'click', () => { closet(); $('dC').showModal(); }); on('info', 'click', () => $('dI').showModal());
+  press($('lite'), lite); on('lite', 'click', () => { if (setLite(!lite)) location.reload(); else toast('이 브라우저에는 설정을 저장할 수 없습니다.'); });
+  on('chk', 'click', async () => {
+    const o = $('chkO'), L = [], add = (n, ok, t) => { L.push([n, ok, t]); o.replaceChildren(...L.map(([n, ok, t]) => { const li = document.createElement('li'); li.textContent = `${ok ? '정상' : '문제'}: ${n}${t ? ' (' + t + ')' : ''}`; return li; })); }; o.replaceChildren();
+    add('3D 화면', !!view, view ? '질감 ' + view.maxTex + 'px' : 'WebGL2 없음'); if (view && sim) { const t = performance.now(), s = new G.Sim(gm, body, st.fab); body.setArm(s.th0); for (let i = 0; i < 20; i++) s.step(1 / 60, 10); const ms = (performance.now() - t) / 20; body.setArm(sim.th); add('천 계산 속도', ms < 16, ms.toFixed(1) + 'ms, 16ms 이하면 부드러움'); }
+    const vt = window.MediaRecorder && gc.captureStream && ['video/mp4', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); add('영상 저장', !!vt, vt || '지원 안 함'); await Promise.race([dlR, new Promise(r => setTimeout(r, 4000))]); add('파일 저장', !!dl || !window.claude, dl || !window.claude ? '' : '사파리에서 열어 다시 확인'); try { await tx('readonly', s => s.count()); add('옷장 보관', true); } catch (_) { add('옷장 보관', false, '작업 파일로 저장하세요'); }
+    { const m = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent); add('iOS 버전', !m || +m[1] >= 16, m ? `${m[1]}.${m[2]}` : '아이폰이 아님'); add('실행 모드', true, lite ? '가벼운 모드' : '일반'); }
+    add('화면 크기', true, `${innerWidth}×${innerHeight}, ${devicePixelRatio}배`);
+  });
+  document.querySelectorAll('[data-x]').forEach(b => on(b, 'click', () => b.closest('dialog').close()));
+  on('xSave', 'click', async () => { try { await tx('readwrite', s => s.put(pack())); toast('옷장에 넣었습니다.'); } catch (e) { toast('이 브라우저에 보관할 수 없습니다. 옷장에서 작업 파일로 저장하세요.'); } });
+  on('pjS', 'click', async () => { if (!st.sides.f) return; const o = pack(); $('dC').close(); busy('작업 파일을 만드는 중'); for (const d of o.details) if (d.video) d.video = await new Promise(r => { const q = new FileReader(); q.onload = () => r(String(q.result)); q.onerror = () => r(null); q.readAsDataURL(d.video); }); busy(); save('옷_작업.json', JSON.stringify(o), 'application/json'); });
+  on('pjO', 'change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('dC').close(); busy('작업 파일을 여는 중'); try { await unpack(JSON.parse(await f.text())); } catch (_) { toast('작업 파일이 아니거나 손상되었습니다.'); } finally { busy(); } });
+
+  /* ---------- 반복 ---------- */
+  function physics(dt) { sim.step(dt, 10); sync(); view.upd('cloth', rPos, rNor); armPut(); ref = true; }
+  let last = 0, slow = 0;
+  function loop(t) {
+    requestAnimationFrame(loop); if (recording) return; const dt = Math.min(.034, (t - last) / 1000 || .016); last = t; if ((tab !== 3 && tab !== 5) || !sim) return; if (exA) { const u = G.clamp((performance.now() - exA - 700) / 1700, 0, 1); ex = 1 - u * u * (3 - 2 * u); $('tag').textContent = u <= 0 ? '앞판과 뒤판' : u < 1 ? '봉제하는 중' : '부피를 채우는 중'; if (u >= 1) { ex = 0; exA = null; setTimeout(() => { if (tab === 5 && !exA) tagT(); }, 1500); } sync(); view.upd('cloth', rPos, rNor); ref = true; }
+    if (!sim.asleep && ex < .3) physics(Math.min(dt, 1 / 60)); if (spin) { view.yaw += dt * .7; ref = true; }
+    const r = gc.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (w && (gc.width !== w || gc.height !== h)) { view.resize(w, h); ref = true; } if (mvc) { const k = (performance.now() - mvc.t0) / 800; camSet(camMix(mvc.a, mvc.b, k)); if (k >= 1) mvc = null; ref = true; } if (ref && w) { view.draw(); putPins(); ref = false; }
+  }
+  const ro = new ResizeObserver(() => { ref = true; edraw(); ddraw(); }); ro.observe($('stage'));
+  window.__app = { st, go, get sim() { return sim; }, get view() { return view; }, makeSide, setSide, setType, sample };
+  (async () => {
+    busy('스튜디오를 준비하는 중'); await tick();
+    try { view = new View(gc); if (lite) view.maxTex = Math.min(2048, view.maxTex); } catch (e) { busy(); $('tag').textContent = '이 브라우저는 3D 화면(WebGL2)을 지원하지 않습니다. iOS 15 이상 사파리에서 열어 주세요.'; return; }
+    on(gc, 'webglcontextlost', e => { e.preventDefault(); setLite(true); $('tag').hidden = false; $('tag').textContent = '메모리가 부족해 3D가 멈췄습니다. 옷장에 넣은 뒤 다시 열면 가벼운 모드로 시작합니다.'; });
+    bodyUI(); loadSample(); await go(5); busy(); requestAnimationFrame(loop);
+  })();
+}
+
+</script>
+</body></html>

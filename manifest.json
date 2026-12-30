@@ -1,0 +1,1 @@
+{"name": "옷 입체 스튜디오", "short_name": "옷 입체", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#16130f", "theme_color": "#16130f", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
