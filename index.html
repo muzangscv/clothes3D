@@ -22,30 +22,31 @@ body[data-kind=shoe] .cl,body:not([data-kind=shoe]) .sh{display:none!important}
 </style></head><body>
 
 <style>
-header{background:#16130f;color:#f7f3ec;display:flex;align-items:center;gap:12px;padding:8px 16px}
-h1{font-size:18px;line-height:1.2;margin:0;font-weight:700;flex:1;white-space:nowrap}
-header button{background:none;border:1px solid #5a5148;border-radius:8px;min-height:36px;padding:0 12px;font-size:14px;white-space:nowrap}
+header{background:#16130f;color:#f7f3ec;display:flex;align-items:center;padding:4px 8px 4px 18px}
+h1{font-size:17px;line-height:1.2;margin:0;font-weight:700;flex:1;white-space:nowrap}
+header button{background:none;border:0;min-height:44px;padding:0 12px;font-size:15px;color:#d8d0c5}
 main{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
 #stage{position:relative;background:var(--stage);overflow:hidden;color:#16130f}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#rec canvas,#gl.fit{object-fit:contain}
-.tag{position:absolute;left:12px;bottom:12px;font-size:13px;background:#ffffffd9;padding:4px 10px;border-radius:6px;pointer-events:none;max-width:60%}
-.side{position:absolute;right:10px;top:10px;bottom:10px;display:grid;gap:8px;grid-template-rows:repeat(auto-fill,40px);grid-auto-flow:column;direction:rtl;pointer-events:none}.side button{pointer-events:auto}
-.side button{width:52px;height:44px;border:0;border-radius:8px;background:#ffffffd9;font-size:13px;padding:0;color:#16130f}
+#gl.fit{object-fit:contain}
+.tag{position:absolute;left:14px;bottom:12px;font-size:14px;background:#ffffffd9;padding:5px 11px;border-radius:8px;pointer-events:none;max-width:72%}
+.side{position:absolute;right:12px;top:12px;display:grid;gap:8px}
+.side button{min-width:56px;height:44px;border:0;border-radius:22px;background:#ffffffd9;font-size:14px;padding:0 10px;color:#16130f}
 .side button[aria-pressed=true]{background:#16130f;color:#fff}
-#slots{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
-#slots label{position:relative;border:2px dashed #6d655b;border-radius:10px;display:grid;place-content:center;text-align:center;cursor:pointer;overflow:hidden;background:#dcd7d0;font-weight:600;padding:8px}
-#slots label.has{border:0;background:#bdb6ad}#slots canvas{object-fit:contain;touch-action:auto}
-#slots label span{position:relative}#slots label.has span{position:absolute;left:8px;bottom:8px;background:#16130f;color:#fff;border-radius:6px;font-size:13px;padding:4px 10px}
-#slots small{display:block;font-weight:400;font-size:13px}
+#slots{position:absolute;inset:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding:16px}
+#slots label{position:relative;border-radius:14px;display:grid;place-content:center;text-align:center;cursor:pointer;overflow:hidden;background:#e3deD7;font-weight:700;font-size:17px;padding:8px}
+#slots label:not(.has)::before{content:"+";font-size:38px;font-weight:300;line-height:1;color:#d3122a}
+#slots label.has{background:#bdb6ad}#slots canvas{object-fit:contain;touch-action:auto}
+#slots label span{position:relative}#slots label.has span{position:absolute;left:8px;bottom:8px;background:#16130fcc;color:#fff;border-radius:8px;font-size:14px;font-weight:500;padding:4px 10px}
+#slots small{display:block;font-weight:400;font-size:13px;color:#5c544a}
 input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:has(input[type=file]:focus-visible){outline:3px solid var(--red)}
-.side button{height:40px}#pins button{position:absolute;left:0;top:0;width:44px;height:44px;border:0;background:none;padding:0;font-size:0;color:transparent}#pins button::after{content:attr(data-n)}
-#pins button::before{content:"";position:absolute;inset:13px;border-radius:50%;background:#d3122a;border:3px solid #fff;box-shadow:0 1px 5px #0007}
-#card{position:absolute;left:10px;right:72px;bottom:10px;background:#fffffff2;border-radius:10px;padding:8px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:start;z-index:3;max-width:420px}#card>div:nth-child(2){padding-right:44px}#card p{margin:2px 0 0;font-size:14px}
-#stage #cardM canvas,#cardM video{position:static;width:112px;height:112px;object-fit:cover;border-radius:6px;display:block;background:#16130f}#cardX{position:absolute;right:4px;top:4px;min-height:40px;border:0;background:none;font-size:14px;color:#16130f;padding:0 8px}
+#pins button{position:absolute;left:0;top:0;width:44px;height:44px;border:0;background:none;padding:0;font-size:0;color:transparent}
+#pins button::before{content:"";position:absolute;inset:15px;border-radius:50%;background:#d3122a;border:2px solid #fff;box-shadow:0 1px 5px #0007}
+#card{position:absolute;left:10px;right:84px;bottom:10px;background:#fffffff2;border-radius:12px;padding:8px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:start;z-index:3;max-width:420px}#card>div:nth-child(2){padding-right:44px}#card p{margin:2px 0 0;font-size:14px}
+#stage #cardM canvas,#cardM video{position:static;width:104px;height:104px;object-fit:cover;border-radius:8px;display:block;background:#16130f}#cardX{position:absolute;right:4px;top:2px;min-height:44px;border:0;background:none;font-size:14px;color:#16130f;padding:0 8px}
 #busy{position:absolute;inset:0;background:#16130fcc;color:#fff;display:grid;place-content:center;text-align:center;gap:12px;padding:20px;z-index:5}
 #busy progress{width:200px;accent-color:#ff4a58}
-#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#16130f;color:#fff;border-radius:8px;padding:9px 14px;font-size:14px;width:max-content;max-width:88%;z-index:6}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#16130f;color:#fff;border-radius:10px;padding:10px 15px;font-size:15px;width:max-content;max-width:88%;z-index:6}
 </style>
 <header><h1>옷 입체 스튜디오</h1><button id="closet">옷장</button><button id="info">안내</button></header>
 <main>
@@ -56,129 +57,122 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label:has(inpu
   <div id="pins"></div>
   <div id="card" hidden><div id="cardM"></div><div><strong id="cardN"></strong><p id="cardT"></p></div><button id="cardX">닫기</button></div>
   <div id="slots" hidden>
-    <label id="slF"><input type="file" id="inF" accept="image/*"><span>앞면 사진<small>눌러서 촬영·선택</small></span></label>
-    <label id="slB"><input type="file" id="inB" accept="image/*"><span>뒷면 사진<small>눌러서 촬영·선택</small></span></label>
+    <label id="slF"><input type="file" id="inF" accept="image/*"><span>앞면</span></label>
+    <label id="slB"><input type="file" id="inB" accept="image/*"><span>뒷면</span></label>
+    <label id="slI" class="sh"><input type="file" id="inSIa" accept="image/*"><span>안쪽 옆면</span></label>
   </div>
   <p class="tag" id="tag" style="margin:0" role="status"></p>
-  <div class="side" id="side3"><button id="spin" aria-pressed="false">회전</button><button id="tour">디테일</button><button id="zSh" data-z="shoe" hidden>신발</button><button data-z="full">전신</button><button data-z="near">근접</button><button data-z="front">정면</button><button data-z="back">뒷면</button></div>
+  <div class="side" id="side3"><button id="spin" aria-pressed="false">회전</button><button id="fb">앞뒤</button><button id="zt" aria-pressed="false">확대</button><button id="tour">디테일</button><button id="zSh" data-z="shoe" hidden>신발</button></div>
   <div id="busy" hidden><strong id="busyT"></strong><progress id="busyP" max="1"></progress></div>
   <div id="toast" role="alert" hidden></div>
 </section>
 
 <style>
-#panel{background:var(--bg);border-top:1px solid var(--line);overflow-y:auto;height:min(43vh,372px);padding:12px 16px 18px;overscroll-behavior:contain}
-.pane{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pick{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
-.pick button,.btn{flex:none;min-height:44px;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:0 14px;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.pick button[aria-pressed=true],.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.go{background:var(--red);color:var(--on);border:0;font-weight:700;width:100%;min-height:50px;font-size:16px}
-.half{flex:1 1 130px}.caps{display:grid;gap:8px}.cap{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr 1fr;gap:8px;align-items:center}.cap b{font-size:15px;line-height:1.25}.cap small{display:block;font-weight:400;color:var(--red);font-size:13px}.btn:disabled{opacity:.45}
-h2{font-size:15px;margin:0 0 7px;font-weight:700}.pane p{margin:0;font-size:14px;color:var(--sub)}
-.num{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.num label{font-size:14px;color:var(--sub);display:grid;gap:4px}
-.num input{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;width:100%}
-.sl{display:grid;grid-template-columns:6.2em 1fr 3.4em;align-items:center;gap:10px;font-size:15px;min-height:40px}.sl input{width:100%;accent-color:var(--red);height:32px;margin:0}.sl output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
-#sub{position:sticky;top:-12px;background:var(--bg);margin:-12px -16px 0;padding:10px 16px 8px;z-index:2}
-#film{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:2px 16px}#film button{flex:none;border:3px solid transparent;border-radius:8px;padding:0;background:none;position:relative}#film img{height:92px;display:block;border-radius:5px}#film b{position:absolute;left:4px;top:4px;background:var(--red);color:var(--on);font-size:13px;border-radius:4px;padding:1px 6px}#film .on{border-color:var(--red)}
-#fit{font-weight:700;color:var(--ink)!important;font-size:15px!important}
+#panel{background:var(--bg);overflow-y:auto;max-height:min(46vh,410px);padding:16px 18px 20px;overscroll-behavior:contain}
+.pane{display:grid;gap:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px;scrollbar-width:none}
+.pick button,.btn{flex:none;min-height:44px;border:0;background:var(--soft);border-radius:10px;padding:0 15px;font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.pick button[aria-pressed=true],.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.go{background:var(--red);color:var(--on);font-weight:700;min-height:52px;font-size:17px;flex:1}
+.half{flex:1 1 130px}.btn:disabled{opacity:.4}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:12px;padding:3px}.seg button{border:0;background:none;min-height:44px;border-radius:10px;font-size:15px;color:var(--sub);padding:0 6px}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px #0003}
+h2{font-size:15px;margin:0 0 8px;font-weight:700}.pane p{margin:0;font-size:14px;color:var(--sub)}
+.num{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}.num label{font-size:14px;color:var(--sub);display:grid;gap:4px}
+.num input,select,textarea{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px;width:100%;height:46px;font-family:inherit}
+textarea{height:76px;padding:10px 12px;line-height:1.45;resize:none;display:block}
+.sl{display:grid;grid-template-columns:5.6em 1fr 3.4em;align-items:center;gap:10px;font-size:15px;min-height:42px}.sl input{width:100%;accent-color:var(--red);height:32px;margin:0}.sl output{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;color:var(--sub)}
+details{border-top:1px solid var(--line)}summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--sub);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"열기";font-size:14px}details[open]>summary::after{content:"접기"}details>.pane{padding-bottom:12px}
+#film{display:flex;gap:6px;overflow-x:auto;margin:0 -18px;padding:2px 18px}#film button{flex:none;border:3px solid transparent;border-radius:8px;padding:0;background:none;position:relative}#film img{height:84px;display:block;border-radius:5px}#film b{position:absolute;left:4px;top:4px;background:var(--red);color:var(--on);font-size:13px;border-radius:4px;padding:1px 6px}#film .on{border-color:var(--red)}
+#dU{display:flex;flex-wrap:wrap;gap:6px}#dU span{background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 10px;font-size:14px}#dU p{width:100%}
 .sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);flex:none;padding:0}.sw[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}
-input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:8px;padding:3px;background:none}
-nav{display:grid;grid-template-columns:repeat(5,1fr);background:#16130f;color:#cfc6ba}
-nav button{background:none;border:0;min-height:52px;font-size:15px;border-top:3px solid transparent}nav button[aria-current=true]{color:#fff;border-color:#ff4a58;font-weight:700}
-@media(min-width:760px){main{grid-template:minmax(0,1fr)/minmax(0,1fr) 360px}#panel{height:auto;border-top:0;border-left:1px solid var(--line)}}
-@media(min-width:760px){.pick{flex-wrap:wrap;overflow:visible}}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;padding:3px;background:none}
+body:not([data-v=wear]) .wr{display:none!important}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg);border-top:1px solid var(--line);color:var(--sub)}
+nav button{background:none;border:0;min-height:54px;font-size:16px}nav button[aria-current=true]{color:var(--red);font-weight:700}
+@media(min-width:760px){main{grid-template:minmax(0,1fr)/minmax(0,1fr) 370px}#panel{max-height:none;border-left:1px solid var(--line)}.pick{flex-wrap:wrap;overflow:visible}}
 </style>
 <section id="panel" aria-label="설정">
   <div class="pane" id="p1" hidden>
-    <div><h2>종류</h2><div class="pick" id="types"></div></div>
-    <div class="caps sh"><div class="cap"><b>바깥 옆면 <small id="stSF"></small></b><label class="btn"><input type="file" id="inSFc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inSFa" accept="image/*">첨부하기</label></div><div class="cap"><b>위에서 본 모습 <small id="stSB"></small></b><label class="btn"><input type="file" id="inSBc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inSBa" accept="image/*">첨부하기</label></div><div class="cap"><b>안쪽 옆면(선택) <small id="stI"></small></b><label class="btn"><input type="file" id="inSIc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inSIa" accept="image/*">첨부하기</label></div></div>
-    <p class="sh">한 짝만 찍으면 두 짝을 만듭니다. 옆면은 렌즈를 신발 높이까지 낮춰 정면으로, 위는 바로 위에서 찍으세요. 옆면과 위 사진의 앞코가 서로 다른 방향이어도 됩니다. 신발과 색이 다른 단색 바닥이 좋습니다.</p>
-    <div class="caps cl"><div class="cap"><b>앞면 사진</b><label class="btn"><input type="file" id="inFc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inFa" accept="image/*">첨부하기</label></div><div class="cap"><b>뒷면 사진</b><label class="btn"><input type="file" id="inBc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inBa" accept="image/*">첨부하기</label></div><div class="cap"><b>왼쪽 옆선 <small id="stL"></small></b><label class="btn"><input type="file" id="inLc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inLa" accept="image/*">첨부하기</label></div><div class="cap"><b>오른쪽 옆선 <small id="stR"></small></b><label class="btn"><input type="file" id="inRc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inRa" accept="image/*">첨부하기</label></div><div class="cap"><b>360° 영상</b><label class="btn"><input type="file" id="inVc" accept="video/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="inV" accept="video/*">첨부하기</label></div></div>
-    <div id="vid" class="cl" hidden><h2>네 방향 장면 고르기</h2><div class="row" style="margin-bottom:8px"><button class="btn half" id="pkF" aria-pressed="true">앞면 지정</button><button class="btn half" id="pkB" aria-pressed="false">뒷면 지정</button><button class="btn half" id="pkL" aria-pressed="false">왼쪽 옆 지정</button><button class="btn half" id="pkR" aria-pressed="false">오른쪽 옆 지정</button></div><div id="film"></div></div>
-    <button class="btn go" id="toFix">외곽 보정으로</button>
-    <div><h2>예시 옷으로 보기</h2><div class="pick" id="demos"></div></div>
-    <p class="cl">옷과 색이 다른 단색 배경에서 소매를 몸판과 떨어뜨리고, 렌즈를 옷 가운데 높이에 맞춰 정면으로 찍으세요. 3배 렌즈가 왜곡이 적습니다. 옆선은 소매를 들어 올리고 옆 솔기가 가운데 오게 펴서 찍습니다. 왼쪽과 오른쪽은 정면 사진에서 보이는 방향입니다. 360° 영상은 카메라를 고정하고 옷을 정면부터 천천히 한 바퀴 돌리며, 네 방향에서 잠깐씩 멈춰 찍습니다.</p>
+    <div class="seg"><button id="kdC" aria-pressed="true">옷</button><button id="kdS" aria-pressed="false">신발</button></div>
+    <div class="num cl" style="grid-template-columns:minmax(0,1.35fr) 1fr 1fr"><label>종류<select id="typeS"></select></label><label id="lwT">가슴 단면 (cm)<input type="number" id="dw" inputmode="decimal" min="15" max="100" step="0.5"></label><label>총장 (cm)<input type="number" id="dl" inputmode="decimal" min="20" max="160" step="0.5"></label></div>
+    <div class="num sh"><label>신발 바깥 길이 (cm)<input type="number" id="shL" inputmode="decimal" min="10" max="40" step="0.5" value="27"></label></div>
+    <div id="vid" class="cl" hidden><h2>영상에서 고른 장면</h2><div class="seg" style="margin-bottom:8px"><button id="pkF" aria-pressed="true">앞</button><button id="pkB" aria-pressed="false">뒤</button><button id="pkL" aria-pressed="false">왼쪽</button><button id="pkR" aria-pressed="false">오른쪽</button></div><div id="film"></div></div>
+    <div class="row"><button class="btn" id="toFix">외곽 확인</button><button class="btn go" id="mk3">3D로 만들기</button></div>
+    <div>
+    <details class="cl" id="more"><summary>옆면·360° 영상 추가</summary><div class="pane"><div class="row"><label class="btn half"><input type="file" id="inLa" accept="image/*">왼쪽 옆 <small id="stL"></small></label><label class="btn half"><input type="file" id="inRa" accept="image/*">오른쪽 옆 <small id="stR"></small></label><label class="btn half"><input type="file" id="inV" accept="video/*">360° 영상</label></div><p>왼쪽과 오른쪽은 정면 사진에서 보이는 방향입니다.</p></div></details>
+    <details><summary>예시로 보기</summary><div class="pane"><div class="pick" id="demos"></div></div></details>
+    <details><summary>잘 찍는 방법</summary><div class="pane"><p class="cl">옷과 색이 다른 단색 배경에서 소매를 몸판과 떨어뜨리고, 렌즈를 옷 가운데 높이에 맞춰 3배로 찍으세요. 360° 영상은 카메라를 고정하고 옷을 정면부터 천천히 한 바퀴 돌립니다.</p><p class="sh">한 짝만 찍으면 됩니다. 옆면은 렌즈를 신발 높이까지 낮춰 정면으로, 위는 바로 위에서 찍으세요. 안쪽 옆면이 없으면 바깥면을 뒤집어 씁니다.</p></div></details>
+    </div>
   </div>
   <div class="pane" id="p2" hidden>
-    <div class="row"><button class="btn half" id="sdF" aria-pressed="true">앞면</button><button class="btn half" id="sdB" aria-pressed="false">뒷면</button><button class="btn half" id="sdL" aria-pressed="false">왼쪽 옆</button><button class="btn half" id="sdR" aria-pressed="false">오른쪽 옆</button></div>
+    <div class="seg" id="sds"><button id="sdF" aria-pressed="true">앞면</button><button id="sdB" aria-pressed="false">뒷면</button><button id="sdL" aria-pressed="false">왼쪽</button><button id="sdR" aria-pressed="false">오른쪽</button></div>
     <div class="pane" id="eSide" hidden>
-      <p id="sfNo">이 방향의 옆선 사진이 없습니다. 촬영에서 넣으면 옆선의 배색, 지퍼, 무늬가 3D에 들어갑니다. 넣지 않으면 앞뒤 사진의 가장자리가 이어집니다.</p>
-      <div class="pane" id="sfEd"><p>네 점의 위쪽은 겨드랑이(하의는 허리), 아래쪽은 밑단에 맞추세요. 배색이 있으면 그 바깥의 몸판 색까지 조금 포함해야 자연스럽게 섞입니다.</p>
-      <div class="row"><button class="btn half" id="sfOn">옆면에 반영</button><button class="btn half" id="sfMa">앞뒤와 색 맞춤</button><button class="btn half" id="sfCp">반대쪽에도 쓰기</button><button class="btn half" id="sfSw">좌우 바꾸기</button><button class="btn half" id="sfDl">옆선 사진 삭제</button></div></div>
+      <p id="sfNo">이 방향의 옆면 사진이 없습니다.</p>
+      <div class="pane" id="sfEd"><p>위쪽 두 점은 겨드랑이(하의는 허리), 아래쪽 두 점은 밑단에 맞추세요.</p>
+      <div class="row"><button class="btn half" id="sfOn">옆면에 반영</button><button class="btn half" id="sfSw">좌우 바꾸기</button><button class="btn half" id="sfCp">반대쪽에도 쓰기</button><button class="btn half" id="sfDl">사진 삭제</button></div></div>
     </div>
     <div class="pane" id="eMain">
-    <div class="pick"><button id="tPt" aria-pressed="true">점 이동</button><button id="tEr" aria-pressed="false">지우개</button><button id="tAd" aria-pressed="false">채우기</button><button id="undo">되돌리기</button><button id="auto">점 다시 찾기</button><button class="cl" id="strt" aria-pressed="false">점끼리 직선 연결</button></div>
-    <label class="sl" id="brW" hidden>붓 크기<input type="range" id="br" min="6" max="60" value="22"><output></output></label>
-    <label class="sl">배경 제거<input type="range" id="sens" min="-100" max="100" value="0"><output></output></label>
+      <div class="pick"><button id="tPt" aria-pressed="true">점 이동</button><button id="tEr" aria-pressed="false">지우개</button><button id="tAd" aria-pressed="false">채우기</button><button id="undo">되돌리기</button></div>
+      <label class="sl" id="brW" hidden>붓 크기<input type="range" id="br" min="6" max="60" value="22"><output></output></label>
+      <label class="sl">배경 제거<input type="range" id="sens" min="-100" max="100" value="0"><output></output></label>
+      <div class="row sh"><button class="btn half" id="shToe">앞코 방향 뒤집기</button><button class="btn half" id="shFlip" aria-pressed="false">위 사진 안팎 뒤집기</button></div>
     </div>
-    <div class="row sh"><button class="btn half" id="shToe">앞코 방향 뒤집기</button><button class="btn half" id="shFlip" aria-pressed="false">위 사진 안팎 뒤집기</button></div>
-    <div class="sh"><h2>신발 크기</h2><div class="num"><label>바깥 길이, 뒤꿈치~앞코 (cm)<input type="number" id="shL" inputmode="decimal" min="10" max="40" step="0.5" value="27"></label></div></div>
-    <div class="cl"><h2>옆트임 길이 (밑단에서 위로)</h2><div class="num"><label>왼쪽 (cm)<input type="number" id="slL" inputmode="decimal" min="0" max="100" step="1" value="0"></label><label>오른쪽 (cm)<input type="number" id="slR" inputmode="decimal" min="0" max="100" step="1" value="0"></label></div></div>
-    <div class="cl"><h2>실제 치수 (줄자로 잰 단면)</h2><div class="num"><label id="lwT">가슴 단면 (cm)<input type="number" id="dw" inputmode="decimal" min="15" max="100" step="0.5"></label><label>총장 (cm)<input type="number" id="dl" inputmode="decimal" min="20" max="160" step="0.5"></label></div></div>
-    <div class="row cl"><button class="btn half" id="sym" aria-pressed="true">좌우 대칭 보정</button><button class="btn half" id="vneck" aria-pressed="false">브이넥</button><button class="btn half" id="fine" aria-pressed="false">정밀 계산(느림)</button></div>
-    <button class="btn go" id="toWear">3D 옷 만들기</button>
+    <button class="btn go" id="toWear">3D로 만들기</button>
+    <details class="cl"><summary>브이넥·옆트임</summary><div class="pane"><div class="row"><button class="btn half" id="vneck" aria-pressed="false">브이넥</button><button class="btn half" id="auto">점 다시 찾기</button></div><div class="num"><label>왼쪽 트임 (cm)<input type="number" id="slL" inputmode="decimal" min="0" max="100" step="1" value="0"></label><label>오른쪽 트임 (cm)<input type="number" id="slR" inputmode="decimal" min="0" max="100" step="1" value="0"></label></div></div></details>
   </div>
   <div class="pane" id="p4" hidden>
-    <div class="caps"><div class="cap"><b>타이트샷 사진</b><label class="btn"><input type="file" id="dPc" accept="image/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="dP" accept="image/*" multiple>첨부하기</label></div><div class="cap"><b>타이트샷 영상</b><label class="btn"><input type="file" id="dVc" accept="video/*" capture="environment">촬영하기</label><label class="btn"><input type="file" id="dV" accept="video/*">첨부하기</label></div></div>
-    <p id="dNo">로고, 단추, 지퍼, 주머니, 원단처럼 돋보이게 할 부분을 가까이 찍어 넣으세요. 그 부분이 선명하게 합성되면서 실제 두께로 솟아오르고, 3D 화면에서 핀을 누르면 사진이나 영상이 열립니다.</p>
+    <div class="row"><label class="btn half"><input type="file" id="dP" accept="image/*" multiple>+ 사진</label><label class="btn half"><input type="file" id="dV" accept="video/*">+ 영상</label></div>
+    <p id="dNo">로고, 단추, 주머니, 원단처럼 살리고 싶은 부분을 가까이 찍어 넣고, 어디에 있는 무엇인지 글로 적어 주세요.</p>
     <div class="pick" id="dList"></div>
     <div class="pane" id="dEd">
-      <div class="row"><button class="btn half" id="dSrc" aria-pressed="false">1. 쓸 부분 자르기</button><button class="btn half" id="dPos" aria-pressed="true">2. 옷 위에 놓기</button></div>
-      <div class="pick"><button id="dSf">앞면</button><button id="dSb">뒷면</button><button id="dZ" aria-pressed="false">확대해서 맞추기</button><button id="dSml">작게</button><button id="dBig">크게</button></div>
-      <label class="sl" id="dTw" hidden>영상 장면<input type="range" id="dT" min="0" max="100"><output></output></label>
-      <div><h2>특징 종류</h2><div class="pick" id="dK"></div></div>
-      <label class="sl">입체감<input type="range" id="dR" min="0" max="100"><output></output></label>
-      <label class="sl" id="dHw">실제 두께<input type="range" id="dH" min="0" max="10" step="0.5"><output></output></label>
-      <div class="num" id="dCw" hidden><label>사진에 담긴 원단의 실제 가로 (cm)<input type="number" id="dC2" inputmode="decimal" min="0.5" max="60" step="0.5"></label></div>
-      <div class="row"><button class="btn half" id="dOn">옷에 합성</button><button class="btn half" id="dMa">주변과 색 맞춤</button><button class="btn half" id="dPn">3D 핀 표시</button><button class="btn half" id="dRo">둥근 모양</button></div>
-      <div class="num"><label>이름<input type="text" id="dN" maxlength="30"></label><label>설명<input type="text" id="dM" maxlength="200" placeholder="예: 자개 단추 5개"></label></div>
+      <div><h2><label for="dQ">어디에 있는 어떤 특징인가요?</label></h2><textarea id="dQ" maxlength="200" placeholder="예: 왼쪽 가슴에 7cm 자수 로고"></textarea></div>
+      <div id="dU" role="status"></div>
+      <div class="row"><button class="btn" id="dA">설명 적용</button><button class="btn go" id="dGo">3D에 반영</button></div>
+      <div class="pick" id="dH0"></div>
+      <details id="dMore"><summary>직접 맞추기</summary><div class="pane">
+        <div class="seg"><button id="dPos" aria-pressed="true">옷 위 위치</button><button id="dSrc" aria-pressed="false">사진 자르기</button></div>
+        <div class="row"><button class="btn half" id="dSml">작게</button><button class="btn half" id="dBig">크게</button><button class="btn half" id="dZ" aria-pressed="false">화면 확대</button><button class="btn half" id="dRo">둥근 모양</button></div>
+        <label class="sl" id="dTw" hidden>영상 장면<input type="range" id="dT" min="0" max="100"><output></output></label>
+        <label class="sl" id="dHw">두께<input type="range" id="dH" min="0" max="10" step="0.5"><output></output></label>
+        <label class="sl">입체감<input type="range" id="dR" min="0" max="100"><output></output></label>
+      </div></details>
       <button class="btn" id="dDel">이 디테일 삭제</button>
     </div>
-    <button class="btn go" id="dGo">3D 옷에 반영하기</button>
-  </div>
-  <div class="pane" id="p5" hidden>
-    <p id="sum"></p>
-    <div class="row"><button class="btn half cl" id="mk">만드는 과정 보기</button><button class="btn half" id="x3d2">3D 파일 저장</button></div>
-    <label class="sl cl">앞뒤 분리<input type="range" id="ex" min="0" max="100" value="0"><output></output></label>
-    <button class="btn go" id="toDress">마네킹에 입히기</button>
-    <div class="sh"><h2>신발 고치기</h2><label class="sl">밑창·굽 높이<input type="range" id="shSole" min="0" max="7" step="0.5" value="0" data-s="1"><output></output></label><label class="sl">발볼<input type="range" id="shWide" min="-15" max="25" step="1" value="0" data-s="1"><output></output></label><label class="sl" id="shShW">목 높이<input type="range" id="shShaft" min="0" max="25" step="1" value="0" data-s="1"><output></output></label></div>
-    <div id="altF" class="cl"><div class="pane" id="alter"><div><h2>옷 수선</h2><p id="altT"></p></div><div class="pick" id="altP"></div><div id="altS"></div><p>줄인 길이는 사진에서 그만큼 잘라 내고, 늘린 길이는 무늬를 고르게 늘여 채웁니다. 폭은 앞판과 뒤판에 똑같이 적용됩니다.</p></div></div>
-    <div class="row"><button class="btn half" id="xVid2">360° 영상 저장</button><button class="btn half" id="xCut2">투명 PNG 저장</button></div>
-    <p class="sh">옆면과 위 사진의 실루엣으로 부피를 만든 3D입니다. 안쪽 옆면 사진이 없으면 바깥 옆면이 거울처럼 들어가므로 글자 로고는 뒤집혀 보입니다.</p>
-    <p class="cl">마네킹 없이 옷만 만든 3D입니다. 입력한 치수에 맞춘 보이지 않는 틀로 부피를 채워 보여 줍니다. 손가락으로 돌리고 두 손가락으로 확대하세요.</p>
   </div>
   <div class="pane" id="p3" hidden>
-    <div class="pick" id="sub"><button data-s="m" aria-pressed="true">모델</button><button data-s="a" aria-pressed="false">수선</button><button data-s="f" aria-pressed="false">원단·색상</button><button data-s="b" aria-pressed="false">배경·조명</button><button data-s="x" aria-pressed="false">저장</button></div>
-    <div id="s-a" hidden></div>
+    <div class="seg"><button id="toForm" aria-pressed="true">옷만</button><button id="toDress" aria-pressed="false">마네킹</button></div>
+    <div class="pick" id="sub"><button data-s="m" aria-pressed="true">핏</button><button class="wr" data-s="w" aria-pressed="false">체형</button><button class="cl" data-s="f" aria-pressed="false">색·원단</button><button data-s="b" aria-pressed="false">배경</button><button data-s="x" aria-pressed="false">저장</button></div>
     <div class="pane" id="s-m">
+      <div class="sh"><label class="sl">굽 높이<input type="range" id="shSole" min="0" max="7" step="0.5" value="0" data-s="1"><output></output></label><label class="sl">발볼<input type="range" id="shWide" min="-15" max="25" step="1" value="0" data-s="1"><output></output></label><label class="sl" id="shShW">목 높이<input type="range" id="shShaft" min="0" max="25" step="1" value="0" data-s="1"><output></output></label></div>
+      <div class="pane cl" id="alter"><div class="pick" id="altP"></div><div id="altS"></div></div>
+      <details class="cl"><summary>더 조절</summary><div class="pane"><div id="altM"></div><p id="altT"></p></div></details>
+    </div>
+    <div class="pane" id="s-w" hidden>
+      <div class="pick" id="presets"></div>
       <p id="fit"></p>
       <div class="row"><button class="btn half" id="shOn" aria-pressed="true">신발 신기기</button><button class="btn half" id="clOn" aria-pressed="true">옷 보이기</button></div>
-      <div class="pick" id="presets"></div>
-      <div id="bodyS"></div>
-      <label class="sl">팔 각도<input type="range" id="arm" min="10" max="85" value="17"><output></output></label>
+      <details><summary>세부 체형</summary><div class="pane"><div><div id="bodyS"></div><label class="sl">팔 각도<input type="range" id="arm" min="10" max="85" value="17"><output></output></label></div></div></details>
     </div>
     <div class="pane" id="s-f" hidden>
-      <div><h2>원단</h2><div class="pick" id="fabs"></div></div>
-      <label class="sl">바람<input type="range" id="wind" min="0" max="100" value="0"><output></output></label>
-      <div><h2>다른 색상 보기</h2><div class="row" id="tints"></div></div>
-      <button class="btn" id="toForm">옷만 3D로 보기</button>
-      <button class="btn" id="again">처음부터 다시 입히기</button>
+      <div class="pick" id="fabs"></div>
+      <div class="row" id="tints"></div>
     </div>
-    <div class="pane" id="s-b" hidden>
-      <div><h2>배경</h2><div class="row" id="bgs"></div></div>
-      <label class="sl">조명 색감<input type="range" id="warm" min="0" max="100" value="20"><output></output></label>
-      <div class="row"><button class="btn half" id="shB" aria-pressed="true">모델 보이기</button><button class="btn half" id="shF" aria-pressed="true">바닥 그림자</button><button class="btn half" id="shP" aria-pressed="true">디테일 핀</button></div>
-    </div>
+    <div class="pane" id="s-b" hidden><div class="row" id="bgs"></div></div>
     <div class="pane" id="s-x" hidden>
-      <div class="row"><button class="btn half" id="a169" aria-pressed="true">가로 16:9</button><button class="btn half" id="a916" aria-pressed="false">세로 9:16</button></div>
-      <button class="btn go" id="xVid">360° 회전 영상 저장</button>
-      <button class="btn" id="xTour">디테일 순회 영상 저장</button>
-      <div class="row"><button class="btn half" id="xPng">사진 저장</button><button class="btn half" id="xCut">투명 배경 PNG</button><button class="btn half" id="x3d">3D 파일 저장</button><button class="btn half" id="xSave">옷장에 넣기</button></div>
-      <p id="xNote">3D 파일은 압축(zip) 하나에 GLB와 USDZ가 들어 있습니다. 아이폰 파일 앱에서 압축을 풀고 USDZ를 열면 AR로 볼 수 있습니다. 디테일의 색과 두께가 함께 들어갑니다. 원단 결의 요철과 핀은 이 앱 화면과 영상에만 나옵니다.</p>
+      <div class="seg"><button id="a169" aria-pressed="true">가로 16:9</button><button id="a916" aria-pressed="false">세로 9:16</button></div>
+      <div class="row"><button class="btn go" id="xVid">360° 영상</button><button class="btn half cl" id="xTour">디테일 영상</button></div>
+      <div class="row"><button class="btn half" id="xPng">사진</button><button class="btn half" id="xCut">투명 PNG</button><button class="btn half" id="x3d">3D 파일</button><button class="btn half" id="xSave">옷장에 넣기</button></div>
     </div>
+  </div>
+  <div hidden id="off"><!-- 화면에서 뺀 조작. 저장한 옷과의 호환을 위해 값만 남긴다 -->
+    <div id="types"></div><i id="stSF"></i><i id="stSB"></i><i id="stI"></i><p id="sum"></p><div id="s-a"></div><div id="p5"></div><div id="dK"></div>
+    <input type="file" id="inSFc"><input type="file" id="inSFa"><input type="file" id="inSBc"><input type="file" id="inSBa"><input type="file" id="inSIc"><input type="file" id="inFc"><input type="file" id="inFa"><input type="file" id="inBc"><input type="file" id="inBa"><input type="file" id="inLc"><input type="file" id="inRc"><input type="file" id="inVc"><input type="file" id="dPc"><input type="file" id="dVc">
+    <button id="strt"></button><button id="sym"></button><button id="fine"></button><button id="sfMa"></button><button id="dSf"></button><button id="dSb"></button><button id="dOn"></button><button id="dMa"></button><button id="dPn"></button><button id="mk"></button><button id="x3d2"></button><button id="xVid2"></button><button id="xCut2"></button><button id="again"></button><button id="shB"></button><button id="shF"></button><button id="shP"></button>
+    <input type="range" id="ex" min="0" max="100" value="0"><input type="range" id="wind" min="0" max="100" value="0"><input type="range" id="warm" min="0" max="100" value="20"><input type="number" id="dC2" value="5"><input type="text" id="dN"><input type="text" id="dM"><div id="dCw"></div>
   </div>
 </section>
 </main>
-<nav aria-label="작업 단계"><button data-t="1">촬영</button><button data-t="2">보정</button><button data-t="4">디테일</button><button data-t="5">3D 보기</button><button data-t="3">입히기</button></nav>
+<nav aria-label="작업 단계"><button data-t="1">사진</button><button data-t="4" class="cl">디테일</button><button data-t="3">3D</button></nav>
 
 <style>
 dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:86vh;padding:18px;overflow-y:auto}dialog::backdrop{background:#000a}
@@ -188,8 +182,9 @@ dialog h2{font-size:20px;margin:0 0 10px}dialog h3{font-size:16px;margin:16px 0 
 <dialog id="dC"><h2>옷장</h2><p>이 기기의 브라우저에만 보관됩니다. 중요한 옷은 작업 파일로도 저장해 두세요.</p><div id="list"></div><div class="row"><button class="btn half" id="pjS">현재 옷 작업 파일 저장</button><label class="btn half"><input type="file" id="pjO" accept=".json,application/json">작업 파일 열기</label><button class="btn half" data-x>닫기</button></div></dialog>
 <dialog id="dS"><h2>파일이 준비됐습니다</h2><p id="dSn"></p><div class="row" style="margin-top:12px"><button class="btn go" id="dSg">저장·공유하기</button><button class="btn half" data-x>닫기</button></div></dialog>
 <dialog id="dI"><h2>안내</h2>
+<h3>디테일 설명 쓰는 법</h3><p>위치, 종류, 크기, 소재를 짧게 적으면 앱이 단어를 읽어 자리와 두께를 정합니다. 왼쪽과 오른쪽은 옷을 입은 사람 기준입니다. 화면 기준으로 적으려면 "화면 왼쪽"이라고 쓰세요.</p><ul><li>왼쪽 가슴에 7cm 자수 로고</li><li>앞 중앙에 세로로 금속 단추 5개</li><li>양쪽 소매 끝 골지 시보리</li><li>뒷주머니 가죽 라벨 4cm</li><li>옷 전체가 꽈배기 니트, 사진 가로 8cm</li><li>옷 전체 체크무늬 원단, 사진 가로 12cm</li></ul>
 <h3>만드는 방식</h3><p>앞뒤 사진에서 옷 외곽을 따서 앞판과 뒤판을 만들고, 봉제선으로 이어 붙여 옷만 3D로 만든 뒤, 천 시뮬레이션으로 마네킹에 입힙니다. 사진과 영상은 이 기기 안에서만 처리되며 서버로 보내지 않습니다.</p>
-<h3>정확도를 좌우하는 것</h3><ul><li>실제 치수: 틀리면 핏이 그대로 틀어집니다.</li><li>기준점 위치: 목, 소매 끝, 겨드랑이, 밑단을 꼭 확인하세요.</li><li>옆면: 옆선 사진이 없으면 앞뒤 사진의 가장자리가 이어집니다.</li><li>디테일: 정면에서 가까이, 그림자 없이 찍은 사진일수록 자연스럽게 합성됩니다.</li><li>조명: 사진에 찍힌 그림자와 주름은 무늬로 남습니다.</li></ul>
+<h3>정확도를 좌우하는 것</h3><ul><li>실제 치수: 틀리면 핏이 그대로 틀어집니다.</li><li>외곽 확인: 목, 소매 끝, 겨드랑이, 밑단을 꼭 확인하세요.</li><li>옆면: 옆선 사진이 없으면 앞뒤 사진의 가장자리가 이어집니다.</li><li>디테일: 정면에서 가까이, 그림자 없이 찍은 사진일수록 자연스럽게 합성됩니다.</li><li>조명: 사진에 찍힌 그림자와 주름은 무늬로 남습니다.</li></ul>
 <h3>아직 표현하지 못하는 것</h3><ul><li>신발: 샌들 끈 사이의 빈 공간, 끈의 입체 매듭, 밑창 바닥 무늬</li><li>세운 카라, 후드, 겹쳐 여민 앞섶</li><li>비치는 소재, 안감, 여러 벌 겹쳐 입기</li><li>옷끼리 닿는 부분은 살짝 겹쳐 보일 수 있습니다.</li></ul>
 <h3>기기 점검</h3><p>이 휴대폰에서 어떤 기능이 되는지 확인합니다. 문제가 있으면 이 화면을 캡처해 알려 주세요.</p><button class="btn" id="chk">점검 시작</button><ul id="chkO" style="margin-top:8px"></ul>
 <h3>가벼운 모드</h3><p>화면이 멈추거나 느리면 켜세요. 질감 해상도와 천 계산량을 줄입니다. 켜면 앱이 다시 시작되니 작업 중인 옷은 먼저 옷장에 넣으세요.</p><button class="btn" id="lite" aria-pressed="false">가벼운 모드</button>
@@ -1082,7 +1077,7 @@ precision mediump float; void main(){}`;
   }
   function recon(s) { s.ct = G.contourOf(s.mask, s.mw, s.mh).map(p => [(p[0] + .5) / s.mk, (p[1] + .5) / s.mk]); s.tint = null; }
   function relm(s) { if (s.shoe) { s.lm = {}; if (s.shoe === 'b') s.right = G.topToe(s.ct); else { const m = G.shoeMarks(s.ct); s.right = m.toeRight; if (s.shoe === 'f') s.lm = { back: m.back, front: m.front }; } return; } const l = G.landmarks(st.type.topo, s.mask, s.mw, s.mh, s.isB); for (const k in l) l[k] = [(l[k][0] + .5) / s.mk, (l[k][1] + .5) / s.mk]; s.lm = l; }
-  function setSide(k, s) { st.sides[k] = s; st.dirty = true; hist = []; slots(); if (s.cover < .04 || s.cover > .85) toast('배경과 옷이 잘 나뉘지 않았습니다. 보정에서 확인하세요.'); }
+  function setSide(k, s) { st.sides[k] = s; st.dirty = true; hist = []; slots(); if (s.cover < .04 || s.cover > .85) toast('배경과 옷이 잘 나뉘지 않았습니다. 외곽 확인을 눌러 보세요.'); }
   async function photo(file, k) {
     if (!file) return; if (kind === 'shoe') return shoePhoto(file, k); busy('옷과 배경을 나누는 중'); await tick(); const url = URL.createObjectURL(file);
     try { const im = new Image(); im.src = url; await im.decode(); if (st.sample) { st.sides = { f: null, b: null }; st.sample = false; st.details = []; st.sl = {}; noSlit(); } setSide(k, makeSide(im, im.naturalWidth, im.naturalHeight, k === 'b')); go(1); }
@@ -1092,12 +1087,12 @@ precision mediump float; void main(){}`;
   const noSlit = () => { st.slit = { L: 0, R: 0 }; $('slL').value = $('slR').value = 0; };
   function slots() {
     if (kind === 'shoe') return shoeSlots();
-    for (const [k, id] of [['l', 'stL'], ['r', 'stR']]) $(id).textContent = st.sl[k] ? (st.sl[k].on ? '넣음' : '넣음(꺼짐)') : '';
+    for (const [k, id] of [['l', 'stL'], ['r', 'stR']]) $(id).textContent = st.sl[k] ? (st.sl[k].on ? '있음' : '꺼짐') : '';
     for (const [k, id, n] of [['f', 'slF', '앞면'], ['b', 'slB', '뒷면']]) {
-      const el = $(id), s = st.sides[k]; el.querySelector('canvas')?.remove(); el.classList.toggle('has', !!s); el.querySelector('span').innerHTML = s ? n + ' 바꾸기' : n + ' 사진<small>' + (k === 'b' ? '없으면 앞면 색으로 채움' : '눌러서 촬영·선택') + '</small>';
+      const el = $(id), s = st.sample ? null : st.sides[k]; el.querySelector('canvas')?.remove(); el.classList.toggle('has', !!s); el.querySelector('span').innerHTML = s ? n + ' 바꾸기' : n + (k === 'b' ? '<small>없어도 됩니다</small>' : '<small>찍거나 고르기</small>');
       if (s) { const q = Math.min(1, 700 / Math.max(s.cv.width, s.cv.height)), c = mk(s.cv.width * q, s.cv.height * q); c.getContext('2d').drawImage(s.cv, 0, 0, c.width, c.height); el.prepend(c); }
     }
-    $('toFix').disabled = !st.sides.f; $('sdB').disabled = !st.sides.b;
+    $('toFix').disabled = !st.sides.f || !!st.sample; $('sdB').disabled = !st.sides.b; $('sdB').hidden = !st.sides.b; $('sdL').hidden = !st.sl.l; $('sdR').hidden = !st.sl.r;
   }
 
   /* ---------- 영상에서 앞뒤 장면 찾기 ---------- */
@@ -1179,15 +1174,15 @@ precision mediump float; void main(){}`;
   /* ---------- 종류와 치수 ---------- */
   // 수선: 측정한 치수는 그대로 두고 바꿀 만큼만 더하거나 뺀다
   const isTop = () => st.type.topo === 'sleeve' || st.type.topo === 'vest', eW = () => st.w + ((isTop() ? st.alt.body : st.alt.waist) || 0), eL = () => Math.max(12, st.l + (st.alt.len || 0));
-  const ALT = { sleeve: [['len', '총장', -40, 50], ['slv', '소매 길이', -50, 45], ['slvw', '소매통', -8, 16], ['body', '품(단면)', -14, 24], ['waist', '허리선', -14, 10], ['hem', '밑단 폭', -14, 40], ['neck', '목 깊이', -8, 15]], vest: [['len', '총장', -60, 60], ['body', '품(단면)', -14, 24], ['waist', '허리선', -14, 10], ['hem', '밑단 폭', -14, 50], ['neck', '목 깊이', -8, 18]], skirt: [['len', '총장', -45, 60], ['waist', '허리(단면)', -8, 14], ['hem', '밑단 폭', -14, 70]], pants: [['len', '기장', -70, 20], ['waist', '허리(단면)', -8, 14], ['hem', '밑단 폭', -10, 24]] };
+  const ALT = { sleeve: [['len', '총장', -40, 50], ['slv', '소매 길이', -50, 45], ['body', '품', -14, 24], ['slvw', '소매통', -8, 16], ['waist', '허리선', -14, 10], ['hem', '밑단 폭', -14, 40], ['neck', '목 깊이', -8, 15]], vest: [['len', '총장', -60, 60], ['body', '품', -14, 24], ['waist', '허리선', -14, 10], ['hem', '밑단 폭', -14, 50], ['neck', '목 깊이', -8, 18]], skirt: [['len', '총장', -45, 60], ['waist', '허리', -8, 14], ['hem', '밑단 폭', -14, 70]], pants: [['len', '기장', -70, 20], ['waist', '허리', -8, 14], ['hem', '밑단 폭', -10, 24]] };
   const FITS = { sleeve: [['크롭', { len: -14 }], ['롱', { len: 18 }], ['슬림', { body: -4, waist: -4 }], ['오버핏', { body: 9, slvw: 5, slv: 3, len: 3 }], ['캡소매', { slv: -40 }]], vest: [['크롭', { len: -14 }], ['롱', { len: 25 }], ['A라인', { hem: 26 }], ['허리 강조', { waist: -7 }]], skirt: [['미니', { len: -25 }], ['롱', { len: 28 }], ['A라인', { hem: 34 }], ['H라인', { hem: -8 }]], pants: [['9부', { len: -9 }], ['7부', { len: -25 }], ['반바지', { len: -52 }], ['와이드', { hem: 14 }], ['슬림', { hem: -5 }]] };
   function altUI() {
-    $('altS').replaceChildren(...ALT[st.type.topo].map(([k, n, a, b]) => { const l = document.createElement('label'); l.className = 'sl'; l.append(n); const i = document.createElement('input'), o = document.createElement('output'); i.type = 'range'; i.id = 'al-' + k; i.min = a; i.max = b; i.step = 1; i.value = st.alt[k] || 0; i.dataset.u = 'cm'; i.dataset.s = 1; l.append(i, o); i.onchange = () => { st.alt[k] = +i.value; reAlter(); }; return l; }));
-    $('altP').replaceChildren(...[...FITS[st.type.topo], ['처음 치수로', {}]].map(([n, v]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { st.alt = { ...v }; altUI(); reAlter(); }; return b; })); altT(); outs();
+    const all = ALT[st.type.topo].map(([k, n, a, b]) => { const l = document.createElement('label'); l.className = 'sl'; l.append(n); const i = document.createElement('input'), o = document.createElement('output'); i.type = 'range'; i.id = 'al-' + k; i.min = a; i.max = b; i.step = 1; i.value = st.alt[k] || 0; i.dataset.u = 'cm'; i.dataset.s = 1; l.append(i, o); i.onchange = () => { st.alt[k] = +i.value; reAlter(); }; return l; }); $('altS').replaceChildren(...all.slice(0, 3)); $('altM').replaceChildren(...all.slice(3));
+    $('altP').replaceChildren(...[...FITS[st.type.topo], ['원래대로', {}]].map(([n, v]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { st.alt = { ...v }; altUI(); reAlter(); }; return b; })); altT(); outs();
   }
   const altT = () => { const a = st.alt, L = st.type.topo === 'pants' ? '기장' : '총장', c = (n, x, y) => `${n} ${x}${x === y ? '' : ' → ' + y}cm`; $('altT').textContent = `${c(L, st.l, eL())}, ${c(isTop() ? '가슴 단면' : '허리 단면', st.w, eW())}`; };
   async function reAlter() { if (tab !== 3 && tab !== 5) { st.dirty = true; return; } altT(); const keep = JSON.stringify(st.alt); if (!await wear()) return; if (keep !== JSON.stringify(st.alt)) return reAlter(); if (mode === 'form') { ex = 0; exA = null; for (let i = 0; i < 80; i++) sim.step(1 / 60, 10); sync(); view.upd('cloth', rPos, rNor); summary(); } frame('full', true); }
-  function setType(t) { setKind('cloth'); if (t !== st.type) st.alt = {}; const ch = t.topo !== st.type.topo; st.type = t; st.w = t.w; st.l = t.l; setFab(t.fab); dims(); [...$('types').children].forEach((b, i) => press(b, TYPES[i] === t)); $('vneck').hidden = !(t.topo === 'sleeve' || t.topo === 'vest'); $('lwT').firstChild.data = t.topo === 'skirt' || t.topo === 'pants' ? '허리 단면 (cm)' : '가슴 단면 (cm)'; for (const s of Object.values(st.sides)) if (s && ch) relm(s); st.dirty = true; }
+  function setType(t) { setKind('cloth'); $('typeS').value = TYPES.indexOf(t); if (t !== st.type) st.alt = {}; const ch = t.topo !== st.type.topo; st.type = t; st.w = t.w; st.l = t.l; setFab(t.fab); dims(); [...$('types').children].forEach((b, i) => press(b, TYPES[i] === t)); $('vneck').hidden = !(t.topo === 'sleeve' || t.topo === 'vest'); $('lwT').firstChild.data = t.topo === 'skirt' || t.topo === 'pants' ? '허리 단면 (cm)' : '가슴 단면 (cm)'; for (const s of Object.values(st.sides)) if (s && ch) relm(s); st.dirty = true; }
   TYPES.forEach(t => { const b = document.createElement('button'); b.textContent = t.n; b.onclick = () => setType(t); $('types').append(b); });
   const dims = () => { $('dw').value = st.w; $('dl').value = st.l; };
   on('dw', 'input', e => { const v = +e.target.value; if (v >= 15 && v <= 100) { st.w = v; st.dirty = true; } }); on('dl', 'input', e => { const v = +e.target.value; if (v >= 20 && v <= 160) { st.l = v; st.dirty = true; } });
@@ -1262,7 +1257,7 @@ precision mediump float; void main(){}`;
     const dpr = Math.min(3, devicePixelRatio || 1), r = ed.getBoundingClientRect(), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W) return; if (ed.width !== W || ed.height !== H) { ed.width = W; ed.height = H; } const x = ed.getContext('2d'), f = st.sl[esd]; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#16130f'; x.fillRect(0, 0, W, H);
     if (!f) { $('tag').textContent = '촬영에서 옆선 사진을 넣어 주세요'; return; } const pad = 22 * dpr, k = Math.min((W - 2 * pad) / f.cv.width, (H - 2 * pad) / f.cv.height); T = { k, x: (W - f.cv.width * k) / 2, y: (H - f.cv.height * k) / 2, dpr }; x.setTransform(k, 0, 0, k, T.x, T.y); x.drawImage(f.cv, 0, 0);
     const q = f.q, md = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ln = (P, c, w, cl) => { x.beginPath(); P.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); if (cl) x.closePath(); x.strokeStyle = c; x.lineWidth = w * dpr / k; x.stroke(); }; ln(q, '#000a', 5, 1); ln(q, '#ffd23e', 2.5, 1); const m = [md(q[0], q[1]), md(q[3], q[2])]; ln(m, '#000a', 5); ln(m, '#ff4a58', 2.5);
-    x.font = `700 ${14 * dpr / k}px sans-serif`; x.textAlign = 'center'; x.lineWidth = 4 * dpr / k; x.strokeStyle = '#16130f'; x.fillStyle = '#fff'; for (const [t, a] of [[esd === 'l' ? '뒤' : '앞', q[0]], [esd === 'l' ? '앞' : '뒤', q[1]]]) { x.strokeText(t, a[0], a[1] - 14 * dpr / k); x.fillText(t, a[0], a[1] - 14 * dpr / k); } for (const p of q) { x.beginPath(); x.arc(p[0], p[1], 9 * dpr / k, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2.5 * dpr / k; x.stroke(); }
+    x.font = `700 ${14 * dpr / k}px sans-serif`; x.textAlign = 'center'; x.lineWidth = 4 * dpr / k; x.strokeStyle = '#16130f'; x.fillStyle = '#fff'; for (const [t, a] of [[esd === 'l' ? '뒤' : '앞', q[0]], [esd === 'l' ? '앞' : '뒤', q[1]]]) { x.strokeText(t, a[0], a[1] - 14 * dpr / k); x.fillText(t, a[0], a[1] - 14 * dpr / k); } for (const p of q) { x.beginPath(); x.arc(p[0], p[1], Math.max(4 * dpr / k, Math.min(9 * dpr / k, Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) * .16)), 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2.5 * dpr / k; x.stroke(); }
     $('tag').textContent = `붉은 선을 옆선에 맞추세요. 폭 ${flankW(f).toFixed(0)}cm`;
   }
   const spos = e => { const p = epos(e); return [(p[0] - T.x) / T.k, (p[1] - T.y) / T.k]; };
@@ -1351,7 +1346,7 @@ precision mediump float; void main(){}`;
     for (let k = 0; k < M; k++) if (fl[k]) { const j = o + k * 3, L = Math.hypot(Q[j], Q[j + 1], Q[j + 2]) || 1; Q[j] /= L; Q[j + 1] /= L; Q[j + 2] /= L; }
   }
   function fitText() { const top = st.type.topo === 'sleeve' || st.type.topo === 'vest', e = Math.round((eW() * 2 - (top ? st.body.chest : st.body.waist)) * 10) / 10, n = top ? '가슴' : '허리'; let m = `${n} 여유 ${e > 0 ? '+' : ''}${e}cm, `; m += top ? (e < 0 ? '모델에게 작은 옷' : e < 8 ? '몸에 붙는 핏' : e < 18 ? '기본 핏' : e < 28 ? '여유 있는 핏' : '오버핏') : (e < -1 ? '모델에게 작은 옷' : e < 5 ? '허리에 맞음' : '허리가 커서 내려 입음'); $('fit').textContent = m; }
-  async function wear() { if (!st.sides.f) { toast('앞면 사진을 먼저 넣어 주세요.'); return false; } busy('패턴을 만들고 봉제하는 중'); await tick(); try { dress(); return true; } catch (e) { console.error(e); toast('외곽이 꼬여 옷을 만들지 못했습니다. 보정에서 점 위치를 확인하세요.'); return false; } finally { busy(); } }
+  async function wear() { if (!st.sides.f) { toast('앞면 사진을 먼저 넣어 주세요.'); return false; } busy('패턴을 만들고 봉제하는 중'); await tick(); try { dress(); return true; } catch (e) { console.error(e); toast('외곽이 꼬여 옷을 만들지 못했습니다. 점 위치를 확인하세요.'); return false; } finally { busy(); } }
 
   /* ---------- 디테일: 특징 부분을 따로 찍어 합성하고 핀으로 보여 준다 ---------- */
   const KIND = [['로고·자수', 45, .8], ['단추', 60, 3.5], ['지퍼', 65, 2], ['주머니', 50, 2], ['카라·넥라인', 35, 2.5], ['소매·밑단', 40, 1.5], ['봉제선', 60, .8], ['원단 결', 40, 0], ['라벨', 0, 0], ['기타', 30, 1]]; // 이름, 입체감, 두께(mm)
@@ -1373,7 +1368,7 @@ precision mediump float; void main(){}`;
     const d = { id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), kind: 0, name: KIND[0][0], memo: '', side: k, quad: [[cx - w, cy - h], [cx + w, cy - h], [cx + w, cy + h], [cx - w, cy + h]], src: [[0, 0], [img.width, 0], [img.width, img.height], [0, img.height]], img, video: video || null, dur: 0, t: 0, on: true, match: true, pin: true, relief: KIND[o?.kind || 0][1], thick: KIND[o?.kind || 0][2], round: o?.kind === 1, cm: 5, ...o };
     DS().push(d); dsel = d.id; st.tex = true; return d;
   }
-  for (const q of ['dP', 'dPc']) on(q, 'change', async e => { const F = [...e.target.files]; e.target.value = ''; for (const f of F) { const u = URL.createObjectURL(f); try { const im = new Image(); im.src = u; await im.decode(); dropSample(); addDetail(fitC(im, im.naturalWidth, im.naturalHeight, 1400)); } catch (_) { toast('이 사진 형식은 열 수 없습니다.'); } URL.revokeObjectURL(u); } dmode = 'src'; dui(); });
+  for (const q of ['dP', 'dPc']) on(q, 'change', async e => { const F = [...e.target.files]; e.target.value = ''; for (const f of F) { const u = URL.createObjectURL(f); try { const im = new Image(); im.src = u; await im.decode(); dropSample(); addDetail(fitC(im, im.naturalWidth, im.naturalHeight, 1400)); } catch (_) { toast('이 사진 형식은 열 수 없습니다.'); } URL.revokeObjectURL(u); } dmode = 'pos'; dui(); setTimeout(() => $('dQ').scrollIntoView({ block: 'center' }), 60); });
   const dropSample = () => { if (st.details.some(d => d.sample)) st.details = st.details.filter(d => !d.sample); };
   function grab(blob, t) { // 영상에서 한 장면 꺼내기
     return new Promise((ok, no) => {
@@ -1381,12 +1376,65 @@ precision mediump float; void main(){}`;
       v.onerror = () => end(no, new Error('video')); v.onloadedmetadata = async () => { try { await v.play(); v.pause(); } catch (_) { } const D = isFinite(v.duration) ? v.duration : 0; v.onseeked = () => setTimeout(() => end(ok, { img: fitC(v, v.videoWidth, v.videoHeight, 1400), dur: D }), 40); v.currentTime = Math.min(Math.max(0, D - .05), Math.max(.01, t * D)); }; v.src = u; v.load();
     });
   }
-  for (const q of ['dV', 'dVc']) on(q, 'change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; busy('디테일 영상을 여는 중'); try { const r = await grab(f, .3); dropSample(); addDetail(r.img, f, { dur: r.dur, t: .3 }); dmode = 'src'; dui(); } catch (_) { toast('영상을 읽지 못했습니다. 짧게 다시 찍어 주세요.'); } finally { busy(); } });
+  for (const q of ['dV', 'dVc']) on(q, 'change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; busy('디테일 영상을 여는 중'); try { const r = await grab(f, .3); dropSample(); addDetail(r.img, f, { dur: r.dur, t: .3 }); dmode = 'pos'; dui(); } catch (_) { toast('영상을 읽지 못했습니다. 짧게 다시 찍어 주세요.'); } finally { busy(); } });
   on('dT', 'change', async e => { const d = dcur(); if (!d?.video) return; busy('장면을 바꾸는 중'); try { const r = await grab(d.video, e.target.value / 100); d.img = r.img; d.t = e.target.value / 100; st.tex = true; } catch (_) { toast('이 장면을 읽지 못했습니다.'); } finally { busy(); ddraw(); } });
+  /* 설명 읽기: 문장에서 위치, 종류, 크기, 소재, 무늬 단어를 찾아 디테일 설정으로 바꾼다 */
+  const has = (t, r) => { let m, l = -1, w = ''; const g = new RegExp(r, 'g'); while ((m = g.exec(t))) { l = m.index; w = m[0]; } return l < 0 ? null : { i: l, w }; };
+  const NOUN = [[1, '단추|버튼|스냅'], [2, '지퍼|자크'], [3, '주머니|포켓'], [0, '로고|자수|프린트|프린팅|나염|와펜|패치|레터링|글자|그림|캐릭터'], [6, '스티치|스티칭|박음질|봉제선|절개선|파이핑'], [8, '라벨|택(?!배)|태그|케어라벨'], [9, '리본|비즈|스팽글|큐빅|스터드|버클|벨트|장식|브로치|프릴|러플|레이스|끈|스트랩|고리']], EDGE = [[4, '카라|칼라|깃|넥라인|목둘레|목선'], [5, '시보리|커프스|소매 ?끝|소매단|밑단|허리 ?밴드|허리단']];
+  const MAT = [['니트', 'knit', '니트|뜨개|울|캐시미어|꽈배기|케이블|골지|시보리'], ['데님', 'denim', '데님|청지|청바지'], ['실크·새틴', 'silk', '실크|새틴|공단|쉬폰|시폰'], ['가죽', 'leather', '가죽|레더|스웨이드|패딩'], ['면', 'cotton', '코튼|면(?= ?(소재|원단|100|혼방|티))|린넨|리넨|마(?= ?소재)|옥스포드'], ['코듀로이', 'cotton', '코듀로이|골덴'], ['벨벳', 'knit', '벨벳|벨로아'], ['트위드', 'knit', '트위드'], ['금속', null, '금속|메탈|쇠|스틸|금색|은색|골드|실버'], ['자개', null, '자개|진주'], ['고무', null, '고무|실리콘'], ['플라스틱', null, '플라스틱']];
+  const PATN = [['줄무늬', '줄무늬|스트라이프|단가라'], ['체크', '체크|격자|타탄|깅엄'], ['도트', '도트|땡땡이|물방울'], ['꽃무늬', '꽃무늬|플로럴|플라워'], ['골지', '골지'], ['꽈배기', '꽈배기|케이블'], ['헤링본', '헤링본'], ['호피', '호피|레오파드|애니멀'], ['카모', '카모|밀리터리 ?무늬'], ['잔무늬', '무늬|패턴']];
+  function understand(text) {
+    const t = ' ' + text.replace(/\s+/g, ' ').trim() + ' ', o = { text, got: [] }; let k = null; for (const [i, r] of NOUN) { const m = has(t, r); if (m && (!k || m.i > k.m.i)) k = { i, m }; } if (!k) for (const [i, r] of EDGE) { const m = has(t, r); if (m && (!k || m.i > k.m.i)) k = { i, m }; }
+    o.whole = /(옷|원단|몸판|바지|치마|원피스)? ?(전체|전면적|온통|모두)/.test(t) && !/전체 ?길이/.test(t); o.mat = MAT.find(m => has(t, m[2])) || null; o.pat = PATN.find(p => has(t, p[1])) || null; const cloth = has(t, '원단|소재|질감|조직|재질|직물|패턴|무늬'), spot = /왼|오른|양쪽|가슴|소매|어깨|목|넥|카라|깃|밑단|허리|배 |겨드랑이|옆|무릎|허벅지|엉덩이|등 |등에|뒷|앞|위쪽|아래|중앙|가운데|주머니/.test(t); if (!k && !spot && (cloth || o.mat || o.pat)) o.whole = true; if (o.whole && !(k && k.i < 4)) k = { i: 7, m: { w: '원단' } }; else if (!k && (cloth || o.mat || o.pat)) k = { i: 7, m: { w: '원단' }, part: true }; o.kind = k ? k.i : null; o.word = k ? k.m.w : '';
+    // 크기, 두께, 개수
+    let q = t; const th = /두께\D{0,4}(\d+(?:\.\d+)?) ?(mm|밀리|㎜|cm|센치|센티)?|(\d+(?:\.\d+)?) ?(mm|밀리|㎜) ?두께/.exec(q); if (th) { o.thick = +(th[1] || th[3]) * (/cm|센/.test(th[2] || '') ? 10 : 1); q = q.replace(th[0], ' '); } const sz = /(\d+(?:\.\d+)?) ?(cm|센치|센티|㎝|mm|밀리|㎜)/i.exec(q); if (sz) o.size = +sz[1] * (/mm|밀리|㎜/i.test(sz[2]) ? .1 : 1); const nm = { 두: 2, 세: 3, 네: 4, 다섯: 5, 여섯: 6, 일곱: 7, 여덟: 8 }, ct = /(\d+) ?(?:개|알|줄)/.exec(q) || /(두|세|네|다섯|여섯|일곱|여덟) ?개/.exec(q); if (ct) o.count = G.clamp(nm[ct[1]] || +ct[1], 1, 14); o.dir = /가로로|가로 방향|나란히/.test(t) ? 'h' : 'v';
+    // 위치
+    const scr = /화면|사진 ?(상|에서|기준)|보이는|보기에/.test(t), L = /왼쪽|왼편|좌측|왼(?= ?(가슴|소매|어깨|주머니))/.test(t), R = /오른쪽|오른편|우측|오른(?= ?(가슴|소매|어깨|주머니))/.test(t); o.lr = /양쪽|양옆|양 ?(소매|어깨|주머니)|좌우/.test(t) || (L && R) ? 'both' : L ? 'l' : R ? 'r' : null; o.scr = scr; o.back = /뒷|뒤(?!집)|등(?= |에|판|쪽|중)|백포켓/.test(t); o.front = /앞|전면(?!적)|정면/.test(t);
+    const PL = [['cuff', '소매 ?끝|소매단|소매 ?부리|커프스|손목', '소매 끝'], ['sleeve', '소매|팔뚝|팔꿈치|팔(?= |에|쪽)', '소매'], ['shoulder', '어깨', '어깨'], ['neck', '목(?!걸)|넥|카라|칼라|깃', '목'], ['chest', '가슴', '가슴'], ['hem', '밑단|아랫단|끝단|햄', '밑단'], ['waist', '허리|벨트', '허리'], ['belly', '배(?= |에|쪽|꼽)|복부', '배'], ['pit', '겨드랑이', '겨드랑이'], ['side', '옆선|옆구리|옆솔기|옆면|측면', '옆선'], ['knee', '무릎', '무릎'], ['thigh', '허벅지', '허벅지'], ['hip', '엉덩이|힙', '엉덩이'], ['low', '아래쪽|하단|아래(?= |에)', '아래쪽'], ['up', '위쪽|상단', '위쪽'], ['back', '등(?= |에|판|쪽|중)', '등'], ['mid', '중앙|가운데|중간|정중앙', '가운데']]; for (const [id, r, n] of PL) if (has(t, r)) { o.place = id; o.pn = n; break; } if (/중앙|가운데|정중앙/.test(t)) o.center = true;
+    if (o.kind !== 3 && /주머니|포켓/.test(t)) { o.place = 'pocket'; o.pn = '주머니'; o.onPocket = true; }
+    if (!o.place && o.kind === 3) { o.place = 'pocket'; o.pn = ''; } if (!o.place && (o.back || o.front || o.lr) && o.kind !== 7) { o.place = o.lr ? 'chest' : 'mid'; o.pn = ''; } return o;
+  }
+  // 옷 사진 위의 자리(네 점)를 계산한다
+  function placeQuad(o, sk, lr, img) {
+    const s = st.sides[sk] || st.sides.f, lm = s.lm, top = isTop(), dx = lr === 'l' ? -1 : lr === 'r' ? 1 : 0, S = dx < 0 ? 'L' : 'R', mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], mx = (a, b, t) => [G.lerp(a[0], b[0], t), G.lerp(a[1], b[1], t)], RW = REFW[st.type.topo], pc = Math.abs(lm[RW[0]][0] - lm[RW[1]][0]) / st.w, asp = img.height / img.width;
+    const T = top ? mid(lm.neckL, lm.neckR) : mid(lm.waistL, lm.waistR), B = lm.hemL ? mid(lm.hemL, lm.hemR) : mid(lm.outL, lm.outR), H = B[1] - T[1], edgeL = top ? lm.armpitL : lm.waistL, edgeR = top ? lm.armpitR : lm.waistR, W = edgeR[0] - edgeL[0], cx = T[0], at = (u, v) => [cx + u * W, T[1] + v * H], bandH = (o.size || 6) * pc;
+    const band = (a, b, up) => { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d) || 1; let n = [-d[1] / l, d[0] / l]; if ((up[0] - a[0]) * n[0] + (up[1] - a[1]) * n[1] < 0) n = [-n[0], -n[1]]; const m = [n[0] * bandH, n[1] * bandH]; return { q: [[a[0] + m[0], a[1] + m[1]], [b[0] + m[0], b[1] + m[1]], b.slice(), a.slice()], band: bandH / l }; };
+    const edge = o.kind === 5 || o.kind === 7 || o.kind === 4 || (o.kind === 9 && /레이스|프릴|러플/.test(o.text)); if (edge && o.place === 'hem') return band(lm.hemL || lm.outL, lm.hemR || lm.outR, T); if (edge && o.place === 'waist' && !top) return band(lm.waistL, lm.waistR, B); if (edge && (o.place === 'cuff' || o.place === 'sleeve') && lm.cuffOutL) return band(lm['cuffOut' + S], lm['cuffIn' + S], lm['neck' + S]);
+    let c; const p = o.place, side = u => o.center ? 0 : dx * u; if (top) { const ay = (lm.armpitL[1] - T[1]) / H, sh = lm.cuffOutL ? mx(lm['neck' + S], lm['cuffOut' + S], .3) : mid(lm['neck' + S], lm['sh' + S]);
+      c = { neck: [lm.neckC[0] + dx * W * .12, lm.neckC[1] + W * .03], shoulder: dx ? [sh[0], sh[1] + W * .06] : at(0, .08), sleeve: lm.cuffOutL ? mx(mid(lm['neck' + S], lm['armpit' + S]), mid(lm['cuffOut' + S], lm['cuffIn' + S]), .72) : at(dx * .4, ay), cuff: lm.cuffOutL ? mx(mid(lm['neck' + S], lm['armpit' + S]), mid(lm['cuffOut' + S], lm['cuffIn' + S]), .9) : at(dx * .4, ay), chest: at(side(.24), ay * .92), belly: at(side(.22), .58), waist: [cx + side(.25) * W, Math.min(T[1] + 41 * pc, T[1] + H * .85)], hem: at(side(.3), .94), pit: [lm['armpit' + S][0] - dx * W * .06, lm['armpit' + S][1] + W * .06], side: at(dx ? dx * .44 : .44, .65), low: at(side(.25), .78), up: at(side(.25), .2), back: at(side(.22), ay * .75), hip: at(side(.22), .85), pocket: H / pc < 95 && dx ? at(dx * .24, ay * .98) : at(dx ? dx * .26 : .26, H / pc > 95 ? .5 : .78), mid: at(0, sk === 'b' ? ay * .85 : .42) }[p]; }
+    else { const leg = lm.crotch ? [((S === 'L' ? lm.outL[0] + lm.inL[0] : lm.outR[0] + lm.inR[0]) / 2), 0] : null, lx = t => leg ? G.lerp(cx + dx * W * .27, leg[0], t) : cx + dx * W * .3; const V = v => T[1] + v * H; c = { waist: [cx + side(.3) * W, V(.025)], hip: [cx + (dx || 0) * W * .27, V(.2)], pocket: [cx + (dx || 1) * W * .27, V(sk === 'b' ? .14 : .1)], thigh: [lx(.3), V(.36)], knee: [lx(.55), V(.57)], hem: [lx(1), V(.95)], side: [cx + (dx || 1) * W * .5, V(.45)], low: [lx(.9), V(.85)], up: [cx + side(.25) * W, V(.1)], mid: [lm.crotch && !dx ? cx : lx(.4), V(lm.crotch ? .1 : .45)], chest: [cx + side(.25) * W, V(.1)], belly: [cx, V(.1)] }[p]; }
+    if (o.onPocket) { const k = DS().find(x => !x.parent && x.kind === 3 && x.side === sk && x.on); if (k) c = [k.quad.reduce((a, p) => a + p[0] / 4, 0), G.lerp(k.quad[0][1], k.quad[3][1], .2)]; } const cm = o.size || [7, 2, 2.5, 13, 18, 12, 8, 10, 5, 8][o.kind ?? 0]; let w = cm * pc, h = w * asp; if (o.kind === 2 && !o.size && asp > 1.4) h = w * asp; const cap = H * .9; if (h > cap) { w *= cap / h; h = cap; } return { c, w, h, pc, T, B, H };
+  }
+  const boxQ = (c, w, h) => [[c[0] - w / 2, c[1] - h / 2], [c[0] + w / 2, c[1] - h / 2], [c[0] + w / 2, c[1] + h / 2], [c[0] - w / 2, c[1] + h / 2]], flipLR = x => x === 'l' ? 'r' : x === 'r' ? 'l' : x;
+  function applyText(d, text, swap) {
+    d.memo = text; const o = understand(text), U = []; st.details = DS().filter(x => x.parent !== d.id); if (swap && (o.lr === 'l' || o.lr === 'r')) o.lr = flipLR(o.lr); d.swap = !!swap; let note = ''; if (o.kind === null && !o.place) { d.read = null; return false; }
+    if (o.kind !== null) { d.kind = o.kind; d.relief = KIND[o.kind][1]; d.thick = KIND[o.kind][2]; d.round = o.kind === 1; d.on = true; d.cover = false; } const W = o.word;
+    if (/프린트|프린팅|나염|레터링/.test(text)) { d.relief = 4; d.thick = 0; } if (/와펜|패치/.test(text)) d.thick = 1.8; if (o.kind === 8) { d.relief = 25; d.thick = .6; } if (o.kind === 9) { d.thick = /버클|장식|브로치|스터드|큐빅/.test(text) ? 3.5 : 1.8; d.relief = 60; } if (o.mat && o.mat[0] === '금속' && d.thick) d.thick = Math.max(d.thick, 3); d.match = !(o.kind === 1 || o.kind === 8 || (o.mat && ['금속', '자개', '고무', '플라스틱', '가죽'].includes(o.mat[0]))); if (/레이스|프릴|러플/.test(text)) d.thick = 1.2; if (/납작|평평|얇은/.test(text)) d.thick = Math.min(d.thick, .5); if (/두꺼운|도톰|볼록|입체/.test(text)) { d.thick = Math.max(1.5, d.thick * 1.6); d.relief = Math.min(100, d.relief + 25); } if (o.thick !== undefined) d.thick = G.clamp(o.thick, 0, 10); if (/동그란|둥근|원형/.test(text)) d.round = true; if (/네모|사각/.test(text)) d.round = false;
+    const whole = d.kind === 7 && o.whole; if (d.kind === 7 && !whole) { d.kind = 9; d.thick = .4; d.relief = 55; } if (o.kind === 7 || (o.kind === 5 && o.mat)) { if (/니트|꽈배기|케이블|골지|코듀로이|골덴|트위드|시보리/.test(text)) d.relief = 85; else if (/실크|새틴|공단|쉬폰|시폰/.test(text)) d.relief = 8; }
+    if (whole) { d.cm = o.size || (o.pat && !/골지|꽈배기/.test(o.pat[0]) ? 12 : 8); d.cover = !!o.pat && !/골지|꽈배기|헤링본/.test(o.pat[0]); if (o.mat && o.mat[1]) setFab(o.mat[1]); d.name = (o.pat || o.mat || ['원단'])[0] + ' 전체'; U.push('옷 전체', o.mat && '소재: ' + o.mat[0], o.pat && '무늬: ' + o.pat[0], `사진 가로 ${d.cm}cm`); if (o.size === undefined) note = '사진에 담긴 원단의 실제 가로 길이를 적으면 무늬 크기가 정확해집니다. 예: 사진 가로 8cm'; }
+    else {
+      let sk = o.back && !(o.kind === 3 && o.front) ? 'b' : o.front || ['chest', 'neck', 'belly'].includes(o.place) || o.place ? 'f' : d.side; if (sk === 'b' && !st.sides.b) { sk = 'f'; note = '뒷면 사진이 없어 앞면에 놓았습니다.'; } d.side = sk;
+      const toImg = x => x && (o.scr || sk === 'b' ? x : flipLR(x)); // 입은 사람의 왼쪽은 정면 사진에서 오른쪽에 있다
+      const both = o.lr === 'both' || (!o.lr && !o.center && ((o.kind === 5 && ['cuff', 'sleeve'].includes(o.place)) || (o.place === 'pocket' && o.back && !isTop()))), first = both ? 'l' : toImg(o.lr) || (['cuff', 'sleeve', 'shoulder', 'pit', 'side', 'knee', 'thigh'].includes(o.place) ? 'r' : null);
+      const put = (x, lr) => { const r = placeQuad(o, sk, lr, x.img); if (r.q) { x.quad = r.q; const iw = x.img.width, ih = x.img.height, nh = Math.min(ih, iw * r.band), nw = Math.min(iw, ih / r.band); x.src = [[(iw - nw) / 2, (ih - nh) / 2], [(iw + nw) / 2, (ih - nh) / 2], [(iw + nw) / 2, (ih + nh) / 2], [(iw - nw) / 2, (ih + nh) / 2]]; return r; } const c0 = x.quad.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]); const sw = Math.hypot(x.src[1][0] - x.src[0][0], x.src[1][1] - x.src[0][1]), shh = Math.hypot(x.src[3][0] - x.src[0][0], x.src[3][1] - x.src[0][1]); r.h = Math.min(r.H * .9, r.w * shh / (sw || 1)); x.quad = boxQ(r.c || c0, r.w, r.h); return r; }, kid = e => { const x = { ...d, id: d.id + '-' + DS().length, parent: d.id, pin: false, video: null, quad: d.quad.map(p => p.slice()), src: d.src.map(p => p.slice()), ...e }; DS().push(x); return x; };
+      const r = put(d, first); if (both) { const x = kid({}); put(x, 'r'); x.src = [x.src[1], x.src[0], x.src[3], x.src[2]]; }
+      if (o.count > 1 && !r.q && d.kind === 1) { const n = o.count, c = d.quad.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), w = d.quad[1][0] - d.quad[0][0], hh = d.quad[3][1] - d.quad[0][1]; let a, b; if (o.dir === 'h') { const g = w * 1.8; a = [c[0] - g * (n - 1) / 2, c[1]]; b = [c[0] + g * (n - 1) / 2, c[1]]; } else if (['mid', undefined, 'chest', 'neck'].includes(o.place) && isTop()) { const lm = st.sides[sk].lm; a = [o.lr ? c[0] : lm.neckC[0], sk === 'f' ? lm.neckC[1] + 3.5 * r.pc : r.T[1] + 5 * r.pc]; b = [a[0], n > 3 ? r.B[1] - 9 * r.pc : a[1] + (n - 1) * 8 * r.pc]; } else { a = [c[0], c[1] - (n - 1) * 1.5 * w]; b = [c[0], c[1] + (n - 1) * 1.5 * w]; } for (let i = 0; i < n; i++) { const q = boxQ([G.lerp(a[0], b[0], i / (n - 1)), G.lerp(a[1], b[1], i / (n - 1))], w, hh); if (!i) d.quad = q; else kid({ quad: q }); } }
+      const sideN = both ? '양쪽' : o.lr ? (o.lr === 'l' ? '왼쪽' : '오른쪽') : '', pn = [sideN, o.pn || (o.place === 'pocket' ? '' : o.center ? '가운데' : '')].filter(Boolean).join(' '); d.name = [sk === 'b' && o.place !== 'back' && !/^뒷|^등/.test(W) ? '뒤' : '', pn, W || KIND[d.kind][0]].filter(Boolean).join(' ').slice(0, 30); U.push(sk === 'b' ? '뒷면' : '앞면', pn || (o.place ? '기본 자리' : '지금 자리'), (W || KIND[d.kind][0]) + (o.count > 1 && d.kind === 1 ? ` ${o.count}개` : ''), o.size ? `${+o.size.toFixed(1)}cm` : '', o.mat && '소재: ' + o.mat[0], o.pat && '무늬: ' + o.pat[0], `두께 ${d.thick}mm`); d.canSwap = o.lr === 'l' || o.lr === 'r'; if (!o.place) note = note || '위치를 못 읽어 지금 자리에 두었습니다. 가슴, 소매 끝, 밑단처럼 적어 주세요.'; else if (o.kind === null) note = note || '종류를 못 읽었습니다. 로고, 단추, 주머니처럼 적어 주세요.';
+    }
+    d.read = { chips: U.filter(Boolean), note, swap: !whole && (o.lr === 'l' || o.lr === 'r'), scr: o.scr }; for (const x of DS()) if (x.parent === d.id) Object.assign(x, { name: d.name, kind: d.kind, relief: d.relief, thick: d.thick, round: d.round, on: d.on, side: d.side }); st.tex = true; return true;
+  }
+  function readUI(d) {
+    const u = $('dU'); u.replaceChildren(); if (!d.read) return; for (const c of d.read.chips) { const s = document.createElement('span'); s.textContent = c; u.append(s); } if (d.read.note) { const p = document.createElement('p'); p.textContent = d.read.note; u.append(p); }
+    if (d.read.swap) { const p = document.createElement('p'), b = document.createElement('button'); p.textContent = d.read.scr ? '화면에 보이는 방향으로 놓았습니다. ' : '입은 사람 기준으로 놓았습니다. '; b.className = 'btn'; b.textContent = '반대쪽으로'; b.onclick = () => { applyText(d, d.memo, !d.swap); dui(); }; p.append(b); u.append(p); }
+  }
+  const runText = () => { const d = dcur(); if (!d) return; const t = $('dQ').value.trim(); if (!t) return toast('어디에 있는 어떤 특징인지 적어 주세요.'); dmode = 'pos'; if (!applyText(d, t, false)) toast('위치나 종류를 읽지 못했습니다. 예: 왼쪽 가슴에 자수 로고'); $('dQ').blur(); dui(); };
+  on('dA', 'click', runText); on('dQ', 'input', e => { const d = dcur(); if (d) d.draft = e.target.value; });
+  ['왼쪽 가슴', '앞 중앙', '등 가운데', '소매 끝', '밑단', '자수 로고', '금속 단추', '주머니', '옷 전체', '니트', '체크무늬'].forEach(w => { const b = document.createElement('button'); b.textContent = w; b.onclick = () => { const q = $('dQ'); q.value = (q.value.trim() + ' ' + w).trim(); dcur().draft = q.value; }; $('dH0').append(b); });
+
   function dui() {
-    const d = dcur(); $('dList').replaceChildren(...DS().map((x, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${x.name}`; press(b, x.id === dsel); b.onclick = () => { dsel = x.id; side = st.sides[x.side] ? x.side : 'f'; dui(); }; return b; }));
+    const d = dcur(); $('dList').replaceChildren(...DS().filter(x => !x.parent).map((x, i) => { const b = document.createElement('button'); b.textContent = `${i + 1}. ${x.name}`; press(b, x.id === dsel); b.onclick = () => { dsel = x.id; dmode = 'pos'; side = st.sides[x.side] ? x.side : 'f'; dui(); }; return b; }));
     $('dNo').hidden = DS().length > 0; $('dEd').hidden = !d; if (d) {
-      $('dN').value = d.name; $('dM').value = d.memo; $('dR').value = d.relief; $('dH').value = d.thick; press($('dRo'), d.round); $('dHw').hidden = $('dRo').hidden = d.kind === 7; $('dT').value = d.t * 100; $('dTw').hidden = !d.video; $('dC2').value = d.cm; const fab = d.kind === 7; $('dCw').hidden = !fab; $('dMa').hidden = fab; $('dOn').textContent = fab ? '옷 전체에 적용' : '옷에 합성';
+      $('dQ').value = d.draft ?? d.memo; readUI(d); $('dRo').hidden = false; $('dN').value = d.name; $('dM').value = d.memo; $('dR').value = d.relief; $('dH').value = d.thick; press($('dRo'), d.round); $('dHw').hidden = $('dRo').hidden = d.kind === 7; $('dT').value = d.t * 100; $('dTw').hidden = !d.video; $('dC2').value = d.cm; const fab = d.kind === 7; $('dCw').hidden = !fab; $('dMa').hidden = fab; $('dOn').textContent = fab ? '옷 전체에 적용' : '옷에 합성';
       press($('dOn'), d.on); press($('dMa'), d.match); press($('dPn'), d.pin); group([$('dSf'), $('dSb')], $(d.side === 'f' ? 'dSf' : 'dSb')); $('dSb').disabled = !st.sides.b; [...$('dK').children].forEach((b, i) => press(b, i === d.kind)); group([$('dPos'), $('dSrc')], $(dmode === 'pos' ? 'dPos' : 'dSrc')); outs();
     } ddraw();
   }
@@ -1396,8 +1444,8 @@ precision mediump float; void main(){}`;
   for (const [i, m] of [['dPos', 'pos'], ['dSrc', 'src']]) on(i, 'click', () => { dmode = m; dui(); });
   on('dN', 'input', e => { const d = dcur(); d.name = e.target.value.slice(0, 30); const b = $('dList').children[DS().indexOf(d)]; b.textContent = `${DS().indexOf(d) + 1}. ${d.name}`; }); on('dM', 'input', e => { dcur().memo = e.target.value.slice(0, 200); });
   on('dH', 'input', e => { dcur().thick = +e.target.value; st.tex = true; }); on('dR', 'input', e => { dcur().relief = +e.target.value; st.tex = true; }); on('dC2', 'input', e => { if (+e.target.value > 0) { dcur().cm = +e.target.value; st.tex = true; } });
-  on('dDel', 'click', () => { st.details = DS().filter(d => d.id !== dsel); dsel = DS()[0]?.id || null; st.tex = true; dui(); });
-  on('dGo', 'click', () => go(5));
+  on('dDel', 'click', () => { st.details = DS().filter(d => d.id !== dsel && d.parent !== dsel); dsel = DS()[0]?.id || null; st.tex = true; dui(); });
+  on('dGo', 'click', () => { const d = dcur(); if (d && $('dQ').value.trim() && $('dQ').value.trim() !== d.memo) runText(); go(mode === 'wear' ? 3 : 5); });
   function ddraw() {
     if (tab !== 4) return; const d = dcur(), dpr = Math.min(3, devicePixelRatio || 1), r = dt.getBoundingClientRect(), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W) return; if (dt.width !== W || dt.height !== H) { dt.width = W; dt.height = H; }
     const x = dt.getContext('2d'), sr = d && dmode === 'src', im = sr ? d.img : (st.sides[d ? d.side : 'f'] || st.sides.f).cv, pad = 24 * dpr; let k = Math.min((W - 2 * pad) / im.width, (H - 2 * pad) / im.height), ox = (W - im.width * k) / 2, oy = (H - im.height * k) / 2;
@@ -1405,15 +1453,15 @@ precision mediump float; void main(){}`;
     dT = { k, x: ox, y: oy, dpr }; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#16130f'; x.fillRect(0, 0, W, H); x.setTransform(k, 0, 0, k, ox, oy); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0);
     const Q = (q, act, n) => {
       x.beginPath(); q.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.strokeStyle = '#000a'; x.lineWidth = 5 * dpr / k; x.stroke(); x.strokeStyle = act ? '#ff4a58' : '#ffd23e'; x.lineWidth = 2.5 * dpr / k; x.stroke();
-      if (n && !act) { x.fillStyle = '#ffd23e'; x.font = `700 ${15 * dpr / k}px sans-serif`; x.fillText(n, q[0][0], q[0][1] - 6 * dpr / k); } if (act) for (const p of q) { x.beginPath(); x.arc(p[0], p[1], 9 * dpr / k, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2.5 * dpr / k; x.strokeStyle = '#16130f'; x.stroke(); }
+      if (n && !act) { x.fillStyle = '#ffd23e'; x.font = `700 ${15 * dpr / k}px sans-serif`; x.fillText(n, q[0][0], q[0][1] - 6 * dpr / k); } if (act) for (const p of q) { x.beginPath(); x.arc(p[0], p[1], Math.max(4 * dpr / k, Math.min(9 * dpr / k, Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) * .16)), 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2.5 * dpr / k; x.strokeStyle = '#16130f'; x.stroke(); }
     };
     if (sr) Q(d.src, true); else {
       if (d && d.on && d.kind !== 7) { // 합성될 모습 미리 보기(두 삼각형으로 근사)
         const h = homo([[0, 0], [1, 0], [1, 1], [0, 1]], d.quad), g = homo([[0, 0], [1, 0], [1, 1], [0, 1]], d.src), N = 6; if (h && g) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) for (const t of [[[i, j], [i + 1, j], [i, j + 1]], [[i + 1, j + 1], [i, j + 1], [i + 1, j]]]) { const D = t.map(p => h(p[0] / N, p[1] / N)), S = t.map(p => g(p[0] / N, p[1] / N)), a = S[1][0] - S[0][0], b = S[1][1] - S[0][1], c = S[2][0] - S[0][0], e = S[2][1] - S[0][1], det = a * e - b * c || 1e-9, f = (u, v, w) => [((v - u) * e - (w - u) * b) / det, ((w - u) * a - (v - u) * c) / det], X = f(D[0][0], D[1][0], D[2][0]), Y = f(D[0][1], D[1][1], D[2][1]); x.save(); x.beginPath(); D.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.clip(); x.transform(X[0], Y[0], X[1], Y[1], D[0][0] - X[0] * S[0][0] - X[1] * S[0][1], D[0][1] - Y[0] * S[0][0] - Y[1] * S[0][1]); x.drawImage(d.img, 0, 0); x.restore(); }
       }
-      DS().forEach((q, i) => { if (q !== d && q.side === (d ? d.side : 'f') && q.kind !== 7) Q(q.quad, false, String(i + 1)); }); if (d) Q(d.quad, true);
+      DS().forEach((q, i) => { if (q !== d && !q.parent && q.side === (d ? d.side : 'f') && q.kind !== 7) Q(q.quad, false, String(i + 1)); }); if (d) Q(d.quad, true);
     }
-    $('tag').textContent = !d ? '특징 부분 사진이나 영상을 추가하세요' : d.kind === 7 && !sr ? '핀이 놓일 자리입니다. 원단 결은 옷 전체에 들어갑니다' : sr ? '네 점으로 쓸 부분만 감싸세요' : '네 점을 옷의 같은 부분에 맞추세요';
+    $('tag').textContent = !d ? '가까이 찍은 사진을 추가하세요' : d.kind === 7 && !sr ? '핀이 놓일 자리입니다. 원단 결은 옷 전체에 들어갑니다' : sr ? '네 점으로 쓸 부분만 감싸세요' : '끌어서 자리를 옮길 수 있습니다';
   }
   const dpos = e => { const r = dt.getBoundingClientRect(); return [((e.clientX - r.left) * dT.dpr - dT.x) / dT.k, ((e.clientY - r.top) * dT.dpr - dT.y) / dT.k]; };
   on(dt, 'pointerdown', e => {
@@ -1429,6 +1477,11 @@ precision mediump float; void main(){}`;
   // 디테일을 옷감 이미지와 높이 지도에 굽는다
   function bake() {
     const C = atlas.height, X = atlas.getContext('2d', { willReadFrequently: true }), hm = mk(C * 2, C), Y = hm.getContext('2d', { willReadFrequently: true }); Y.fillStyle = 'rgb(128,128,128)'; Y.fillRect(0, 0, C * 2, C); let any = false;
+    for (const d of DS()) if (d.on && d.kind === 7 && d.cover) {
+      const x0 = Math.min(...d.src.map(p => p[0])), y0 = Math.min(...d.src.map(p => p[1])), w = Math.max(...d.src.map(p => p[0])) - x0, h = Math.max(...d.src.map(p => p[1])) - y0; if (w < 8 || h < 8) continue; const c = mk(Math.min(700, w), Math.min(700, w) * h / w), t = mk(c.width * 2, c.height * 2), z = t.getContext('2d'); c.getContext('2d').drawImage(d.img, x0, y0, w, h, 0, 0, c.width, c.height); for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { z.setTransform(a, 0, 0, b, a < 0 ? t.width : 0, b < 0 ? t.height : 0); z.drawImage(c, 0, 0); }
+      const pt = X.createPattern(t, 'repeat'), sh = mk(C / 32, C / 64), so = sh.getContext('2d', { willReadFrequently: true }); so.imageSmoothingQuality = 'high'; so.drawImage(atlas, 0, 0, sh.width, sh.height); const q = so.getImageData(0, 0, sh.width, sh.height), P = q.data; let m = 0; for (let i = 0; i < P.length; i += 4) m += P[i] * .3 + P[i + 1] * .59 + P[i + 2] * .11; m /= P.length / 4; for (let i = 0; i < P.length; i += 4) { const l = Math.min(255, 235 * Math.pow((P[i] * .3 + P[i + 1] * .59 + P[i + 2] * .11 + 8) / (m + 8), .5)); P[i] = P[i + 1] = P[i + 2] = l; P[i + 3] = 255; } so.putImageData(q, 0, 0);
+      [['f', 0], ['b', 1]].forEach(([k, i]) => { const s = st.sides[k] || st.sides.f, R = REFW[st.type.topo], pc = Math.abs(s.lm[R[0]][0] - s.lm[R[1]][0]) / st.w; pt.setTransform(new DOMMatrix([pc * d.cm / c.width * C / cell[i][2], 0, 0, pc * d.cm / c.width * C / cell[i][3], C * i, 0])); X.fillStyle = pt; X.fillRect(C * i, 0, C, C); }); X.save(); X.globalCompositeOperation = 'multiply'; X.imageSmoothingQuality = 'high'; X.drawImage(sh, 0, 0, C * 2, C); X.restore();
+    }
     for (const d of DS()) if (d.on && d.kind === 7 && d.relief) {
       const x0 = Math.min(...d.src.map(p => p[0])), y0 = Math.min(...d.src.map(p => p[1])), w = Math.max(...d.src.map(p => p[0])) - x0, h = Math.max(...d.src.map(p => p[1])) - y0; if (w < 8 || h < 8) continue; const c = mk(Math.min(512, w), Math.min(512, w) * h / w); c.getContext('2d').drawImage(d.img, x0, y0, w, h, 0, 0, c.width, c.height); const hp = hiPass(c), t = mk(c.width * 2, c.height * 2), z = t.getContext('2d'), im = z.createImageData(c.width, c.height); for (let i = 0; i < hp.length; i++) { const v = 128 + hp[i] * 127 * Math.min(1.6, d.relief / 50); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } const o = mk(c.width, c.height); o.getContext('2d').putImageData(im, 0, 0);
       for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { z.setTransform(sx, 0, 0, sy, sx < 0 ? t.width : 0, sy < 0 ? t.height : 0); z.drawImage(o, 0, 0); } // 거울 반복으로 이음새를 없앤다
@@ -1473,29 +1526,29 @@ precision mediump float; void main(){}`;
 
   /* ---------- 신발 ---------- */
   function setKind(k) {
-    kind = k; document.body.dataset.kind = k; press($('tyS'), k === 'shoe'); if (k === 'shoe') { [...$('types').children].forEach(b => press(b, b === $('tyS'))); esd = null; }
-    $('sdF').textContent = k === 'shoe' ? '바깥 옆면' : '앞면'; $('sdB').textContent = k === 'shoe' ? '위' : '뒷면'; $('sdL').textContent = k === 'shoe' ? '안쪽 옆면' : '왼쪽 옆'; $('sdR').hidden = k === 'shoe'; $('toWear').textContent = k === 'shoe' ? '3D 신발 만들기' : '3D 옷 만들기'; side = 'f'; hist = []; if (k === 'shoe') $('sdB').disabled = !st.shoe.b; slots();
+    kind = k; document.body.dataset.kind = k; press($('kdS'), k === 'shoe'); press($('kdC'), k !== 'shoe'); if (k === 'shoe') { esd = null; }
+    $('sdF').textContent = k === 'shoe' ? '바깥' : '앞면'; $('sdB').textContent = k === 'shoe' ? '위' : '뒷면'; $('sdL').textContent = k === 'shoe' ? '안쪽' : '왼쪽'; $('sdR').hidden = k === 'shoe';  side = 'f'; hist = []; if (k === 'shoe') $('sdB').disabled = !st.shoe.b; slots();
   }
   { const b = document.createElement('button'); b.id = 'tyS'; b.textContent = '신발'; b.onclick = () => setKind('shoe'); $('types').prepend(b); }
   function shoeSlots() {
-    const h = st.shoe; for (const [k, id, n, t] of [['f', 'slF', '바깥 옆면', '눌러서 촬영·선택'], ['b', 'slB', '위에서 본 모습', '없으면 평균 발볼로 만듦']]) { const el = $(id), s = h[k]; el.querySelector('canvas')?.remove(); el.classList.toggle('has', !!s); const sp = el.querySelector('span'); sp.replaceChildren(s ? n + ' 바꾸기' : n); if (!s) { const m = document.createElement('small'); m.textContent = t; sp.append(m); } if (s) { const q = Math.min(1, 700 / Math.max(s.cv.width, s.cv.height)), c = mk(s.cv.width * q, s.cv.height * q); c.getContext('2d').drawImage(s.cv, 0, 0, c.width, c.height); el.prepend(c); } }
-    $('stI').textContent = h.i ? '넣음' : ''; $('toFix').disabled = !h.f; $('sdB').disabled = !h.b;
+    const h = st.shoe; for (const [k, id, n, t] of [['f', 'slF', '바깥 옆', '찍거나 고르기'], ['b', 'slB', '위', '없어도 됩니다'], ['i', 'slI', '안쪽 옆', '없어도 됩니다']]) { const el = $(id), s = h.sample ? null : h[k]; el.querySelector('canvas')?.remove(); el.classList.toggle('has', !!s); const sp = el.querySelector('span'); sp.replaceChildren(s ? n + ' 바꾸기' : n); if (!s) { const m = document.createElement('small'); m.textContent = t; sp.append(m); } if (s) { const q = Math.min(1, 700 / Math.max(s.cv.width, s.cv.height)), c = mk(s.cv.width * q, s.cv.height * q); c.getContext('2d').drawImage(s.cv, 0, 0, c.width, c.height); el.prepend(c); } }
+    $('toFix').disabled = !h.f || !!h.sample; $('sdB').disabled = !h.b; $('sdB').hidden = !h.b; $('sdL').hidden = !h.i;
   }
   function setShoe(k, src, w, h) { // 위 사진이 세로면 눕힌다
-    if (k === 'b' && h > w * 1.15) { const c = mk(h, w), x = c.getContext('2d'); x.translate(h, 0); x.rotate(Math.PI / 2); x.drawImage(src, 0, 0, w, h); src = c; [w, h] = [h, w]; } const s = st.shoe[k] = makeSide(src, w, h, false, k); st.shoe.dirty = true; hist = []; slots(); if (s.cover < .03 || s.cover > .85) toast('배경과 신발이 잘 나뉘지 않았습니다. 보정에서 확인하세요.');
+    if (k === 'b' && h > w * 1.15) { const c = mk(h, w), x = c.getContext('2d'); x.translate(h, 0); x.rotate(Math.PI / 2); x.drawImage(src, 0, 0, w, h); src = c; [w, h] = [h, w]; } const s = st.shoe[k] = makeSide(src, w, h, false, k); st.shoe.dirty = true; hist = []; slots(); if (s.cover < .03 || s.cover > .85) toast('배경과 신발이 잘 나뉘지 않았습니다. 외곽 확인을 눌러 보세요.');
   }
   async function shoePhoto(file, k) {
     if (!file) return; busy('신발과 배경을 나누는 중'); await tick(); const u = URL.createObjectURL(file); try { const im = new Image(); im.src = u; await im.decode(); if (st.shoe.sample) Object.assign(st.shoe, { f: null, b: null, i: null, S: null, sample: false, sole: 0, wide: 0, shaft: 0 }); shoeUI(); setShoe(k, im, im.naturalWidth, im.naturalHeight); go(1); } catch (_) { toast('이 사진 형식은 열 수 없습니다. JPG나 PNG로 다시 시도하세요.'); } finally { URL.revokeObjectURL(u); busy(); }
   }
   for (const [q, k] of [['inSFc', 'f'], ['inSFa', 'f'], ['inSBc', 'b'], ['inSBa', 'b'], ['inSIc', 'i'], ['inSIa', 'i']]) on(q, 'change', e => { shoePhoto(e.target.files[0], k); e.target.value = ''; });
   const shoeUI = () => { const h = st.shoe; $('shL').value = h.L; $('shSole').value = h.sole; $('shWide').value = h.wide; $('shShaft').value = h.shaft; press($('shOn'), h.on); outs(); };
-  on('shL', 'input', e => { const v = +e.target.value; if (v >= 10 && v <= 40) { st.shoe.L = v; st.shoe.dirty = true; } }); for (const [i, k] of [['shSole', 'sole'], ['shWide', 'wide'], ['shShaft', 'shaft']]) on(i, 'change', async e => { st.shoe[k] = +e.target.value; st.shoe.dirty = true; if (tab === 5 && await makeShoes()) showShoes(); });
+  on('shL', 'input', e => { const v = +e.target.value; if (v >= 10 && v <= 40) { st.shoe.L = v; st.shoe.dirty = true; } }); for (const [i, k] of [['shSole', 'sole'], ['shWide', 'wide'], ['shShaft', 'shaft']]) on(i, 'change', async e => { st.shoe[k] = +e.target.value; st.shoe.dirty = true; if (tab === 5 && await makeShoes()) showShoes(); else if (tab === 3 && await makeShoes()) { wornRev = shoeRev; rebody(); } });
   on('shToe', 'click', () => { const s = cur(); if (!s) return; s.right = !s.right; soil(); edraw(); }); on('shFlip', 'click', () => { const s = st.shoe.b; if (!s) return toast('위에서 본 사진이 없습니다.'); s.flip = !s.flip; press($('shFlip'), s.flip); soil(); toast('위 사진의 안쪽과 바깥쪽을 바꿨습니다.'); });
   on('shOn', 'click', () => { if (!st.shoe.S) return toast('먼저 촬영에서 신발을 만들어 주세요.'); st.shoe.on = !st.shoe.on; press($('shOn'), st.shoe.on); shoeRev++; rebody(); }); on('clOn', 'click', () => { showC = !showC; press($('clOn'), showC); vis(); });
   async function makeShoes() {
     const h = st.shoe; if (!h.f) return false; busy('신발을 3D로 만드는 중'); await tick();
     try { const t = h.b && h.b.ct.length > 40 ? { C: h.b.ct, right: h.b.right, flip: h.b.flip } : null; const S = G.buildShoe({ C: h.f.ct, back: h.f.lm.back, front: h.f.lm.front, right: h.f.right, L: h.L, sole: h.sole, shaft: h.shaft, wide: 1 + h.wide / 100, top: t, inset: Math.max(3, h.f.cv.width * .004) }); if (S.pos.some(v => v !== v) || S.idx.length < 300) throw new Error('shape'); h.S = S; bakeShoe(); h.dirty = false; shoeRev++; return true; }
-    catch (e) { console.error(e); toast('신발 외곽을 읽지 못했습니다. 보정에서 외곽선을 확인하세요.'); return false; } finally { busy(); }
+    catch (e) { console.error(e); toast('신발 외곽을 읽지 못했습니다. 외곽선을 확인하세요.'); return false; } finally { busy(); }
   }
   function bakeShoe() { // 옆 사진과 위 사진을 면의 방향에 따라 섞어 한 장으로 굽는다
     const h = st.shoe, S = h.S, C = lite ? 512 : 1024, get = s => { if (!s) return null; const k = Math.min(1, 1500 / Math.max(s.cv.width, s.cv.height)), c = mk(s.cv.width * k, s.cv.height * k), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(s.cv, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data, w = c.width, H = c.height; c.width = c.height = 1; return (px, py, o) => { const a = G.clamp(px * k - .5, 0, w - 1.01), b = G.clamp(py * k - .5, 0, H - 1.01), i = a | 0, j = b | 0, u = a - i, v = b - j, n = (j * w + i) * 4; for (let q = 0; q < 3; q++) o[q] = (d[n + q] * (1 - u) + d[n + 4 + q] * u) * (1 - v) + (d[n + w * 4 + q] * (1 - u) + d[n + w * 4 + 4 + q] * u) * v; }; };
@@ -1517,8 +1570,8 @@ precision mediump float; void main(){}`;
   }
   function showShoes() { const S = st.shoe.S; shoeView = true; view.showBody = view.showCloth = false; view.showShoe = true; view.floor = showF; wornRev = -1; layShoes(.075, -S.L / 200); $('sum').textContent = `바깥 길이 ${st.shoe.L}cm, 높이 ${S.H.toFixed(1)}cm. 옆면 사진${st.shoe.b ? ', 위 사진' : ''}${st.shoe.i ? ', 안쪽 사진' : ''} 반영`; $('shShW').hidden = S.H - st.shoe.sole - st.shoe.shaft <= 8; ref = true; }
   async function goShoe(t) {
-    const h = st.shoe; if (t === 4) { toast('신발은 옆면 사진이 그대로 표면이 됩니다. 가까이 크게 찍을수록 무늬와 로고가 선명합니다.'); t = h.f ? 2 : 1; } if (t !== 1 && !h.f) { toast('바깥 옆면 사진을 먼저 넣어 주세요.'); t = 1; }
-    if (t === 5 && (h.dirty || !h.S) && !await makeShoes()) t = 2; const v3 = t === 5; tab = t; exA = null; ex = 0; for (const i of [1, 2, 3, 4, 5]) $('p' + i).hidden = i !== t; $('gl').hidden = $('side3').hidden = !v3; ed.hidden = t !== 2; dt.hidden = true; $('pins').hidden = true; $('tour').hidden = $('zSh').hidden = true; closeCard(); $('slots').hidden = t !== 1; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', +b.dataset.t === t)); $('panel').scrollTop = 0;
+    const h = st.shoe; if (t === 4) { toast('신발은 옆면 사진이 그대로 표면이 됩니다.'); t = h.f ? 2 : 1; } if (t !== 1 && !h.f) { toast('바깥 옆면 사진을 먼저 넣어 주세요.'); t = 1; }
+    if (t === 5 && (h.dirty || !h.S) && !await makeShoes()) t = 2; const v3 = t === 5; tab = t; exA = null; ex = 0; for (const i of [1, 2, 3, 4]) $('p' + i).hidden = i !== (t === 5 ? 3 : t); $('gl').hidden = $('side3').hidden = !v3; ed.hidden = t !== 2; dt.hidden = true; $('pins').hidden = true; $('tour').hidden = $('zSh').hidden = true; closeCard(); $('slots').hidden = t !== 1; navUI(t); $('panel').scrollTop = 0;
     $('tag').hidden = t === 1; if (t === 1) slots(); if (t === 2) { setSd(side); press($('shFlip'), !!h.b?.flip); etag(); } if (v3) { mode = 'shoe'; showShoes(); frame('full'); tagT(); shoeUI(); } ref = true;
   }
   // 예시 신발
@@ -1536,8 +1589,12 @@ precision mediump float; void main(){}`;
   ['스니커즈', '첼시부츠'].forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = async () => { busy('예시 신발을 불러오는 중'); await tick(); try { setKind('shoe'); Object.assign(st.shoe, { f: null, b: null, i: null, sole: 0, wide: 0, shaft: 0, on: true, L: i ? 29 : 28, sample: true }); const f = i ? chelsea : sneaker; for (const k of ['f', 'b']) { const c = f(k === 'b'); setShoe(k, c, c.width, c.height); } shoeUI(); } finally { busy(); } go(5); }; $('demos').append(b); });
 
   /* ---------- 화면 전환 ---------- */
+  const navUI = t => { const n = t === 2 ? 1 : t === 5 ? 3 : t; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', +b.dataset.t === n)); document.body.dataset.v = t === 3 ? 'wear' : 'form'; press($('toForm'), t === 5); press($('toDress'), t === 3); $('toForm').textContent = kind === 'shoe' ? '신발만' : '옷만'; press($('zt'), false); if ((kind === 'shoe' && !$('s-f').hidden) || (t !== 3 && !$('s-w').hidden)) $('sub').children[0].click(); };
+  on('fb', 'click', () => { mvc = null; const b = Math.cos(view.yaw) > 0; view.yaw = b ? Math.PI : 0; view.pitch = .04; ref = true; }); on('zt', 'click', () => { const z = $('zt').getAttribute('aria-pressed') !== 'true', y = view.yaw, p = view.pitch; frame(z ? 'near' : 'full'); view.yaw = y; view.pitch = p; press($('zt'), z); });
+  for (const q of ['mk3', 'toWear', 'demos']) on(q, 'click', () => $('sub').children[0].click()); on('mk3', 'click', () => { if (kind === 'shoe' ? !st.shoe.f || st.shoe.sample : !st.sides.f || st.sample) return toast(kind === 'shoe' ? '바깥 옆면 사진을 먼저 넣어 주세요.' : '앞면 사진을 먼저 넣어 주세요.'); go(5); });
+  on('kdC', 'click', () => setType(st.type)); on('kdS', 'click', () => setKind('shoe')); TYPES.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t.n; $('typeS').append(o); }); on('typeS', 'change', e => setType(TYPES[+e.target.value]));
   async function go(t) {
-    if (kind === 'shoe' && t !== 3) return goShoe(t);
+    if (kind === 'shoe' && t !== 3) return goShoe(t === 4 ? 1 : t);
     if (t === 3 && st.shoe.dirty) await makeShoes();
     if (t === 2 && !st.sides.f) { toast('앞면 사진을 먼저 넣어 주세요.'); t = 1; }
     if (t === 4 && !st.sides.f) { toast('앞면 사진을 먼저 넣어 주세요.'); t = 1; }
@@ -1546,8 +1603,8 @@ precision mediump float; void main(){}`;
       else { const m = t === 5 ? 'form' : 'wear', ch = m !== mode || (t === 3 && wornRev !== shoeRev); mode = m; ex = 0; exA = null; $('ex').value = 0; outs();
         if (st.dirty) { if (!await wear()) t = 2; else fresh = true; } else if (ch || st.tex) { busy(ch ? (m === 'wear' ? '마네킹에 입히는 중' : '옷만 3D로 만드는 중') : '디테일을 3D에 반영하는 중'); await tick(); try { if (ch) setBody(); if (st.tex) tintIt(); if (ch) { drape(); fresh = true; } } finally { busy(); } } }
     }
-    const v3 = t === 3 || t === 5; tab = t; for (const i of [1, 2, 3, 4, 5]) $('p' + i).hidden = i !== t; $('gl').hidden = !v3; $('side3').hidden = !v3; ed.hidden = t !== 2; dt.hidden = t !== 4; $('pins').hidden = !v3; closeCard(); $('slots').hidden = t !== 1; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', +b.dataset.t === t)); $('panel').scrollTop = 0;
-    if (v3) { $(t === 5 ? 'altF' : 's-a').append($('alter')); altUI(); vis(); if (fresh) { frame('full'); if (t === 5) assemble(); } if (t === 5) summary(); }
+    const v3 = t === 3 || t === 5; tab = t; for (const i of [1, 2, 3, 4]) $('p' + i).hidden = i !== (t === 5 ? 3 : t); $('gl').hidden = !v3; $('side3').hidden = !v3; ed.hidden = t !== 2; dt.hidden = t !== 4; $('pins').hidden = !v3; closeCard(); $('slots').hidden = t !== 1; navUI(t); $('panel').scrollTop = 0;
+    if (v3) { altUI(); vis(); if (fresh) { frame('full'); if (t === 5) assemble(); } if (t === 5) summary(); }
     $('tag').hidden = t === 1; if (t === 2) { etag(); setSd(side); } if (t === 4) { if (!dcur()) dsel = DS()[0]?.id || null; dui(); } if (t === 3 || t === 5) tagT(); ref = true;
   }
   const tagT = () => $('tag').textContent = shoeView ? (st.shoe.sample ? '예시 신발, ' : '') + '신발만 3D' : (st.sample ? '예시 옷, ' : '') + (mode === 'form' ? '옷만 3D' : '마네킹 착용');
@@ -1555,8 +1612,8 @@ precision mediump float; void main(){}`;
   function assemble() { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; view.yaw = .8; ex = 1; exA = performance.now(); }
   on('mk', 'click', () => { if (!gm || shoeView) return; $('ex').value = 0; outs(); drape(); frame('full'); assemble(); }); on('ex', 'input', e => { exA = null; ex = e.target.value / 100; if (sim) { sync(); view.upd('cloth', rPos, rNor); ref = true; tagT(); } });
   on('toDress', 'click', () => go(3)); on('toForm', 'click', () => go(5));
-  document.querySelectorAll('nav button').forEach(b => on(b, 'click', () => go(+b.dataset.t))); on('toFix', 'click', () => go(2)); on('toWear', 'click', () => { st.dirty = true; go(5); });
-  const subs = [...$('sub').children]; subs.forEach(b => on(b, 'click', () => { group(subs, b); for (const s of 'mafbx') $('s-' + s).hidden = s !== b.dataset.s; }));
+  document.querySelectorAll('nav button').forEach(b => on(b, 'click', () => go(+b.dataset.t === 3 ? (mode === 'wear' ? 3 : 5) : +b.dataset.t))); on('toFix', 'click', () => go(2)); on('toWear', 'click', () => { st.dirty = true; go(5); });
+  const subs = [...$('sub').children]; subs.forEach(b => on(b, 'click', () => { group(subs, b); for (const s of 'mwfbx') $('s-' + s).hidden = s !== b.dataset.s; }));
 
   /* ---------- 조절 ---------- */
   const UN = { shSole: 'cm', shWide: '%', shShaft: 'cm', dH: 'mm', ex: '%', dR: '', dT: '%', arm: '°', wind: '', warm: '', sens: '', br: '' }; const outs = () => document.querySelectorAll('.sl').forEach(l => { const i = l.querySelector('input'); l.querySelector('output').textContent = (i.dataset.s && +i.value > 0 ? '+' : '') + i.value + (i.dataset.u || UN[i.id] || ''); }); document.addEventListener('input', e => { if (e.target.type === 'range') outs(); });
@@ -1640,7 +1697,7 @@ precision mediump float; void main(){}`;
     if (o.kind === 'shoe') setKind('shoe'); await go(5);
   }
   async function closet() {
-    let L = []; try { L = await tx('readonly', s => s.getAll()); } catch (e) { } const box = $('list'); box.replaceChildren(); if (!L.length) { const p = document.createElement('p'); p.style.gridColumn = '1/-1'; p.textContent = '아직 보관한 옷이 없습니다. 입히기 > 저장에서 옷장에 넣을 수 있습니다.'; box.append(p); }
+    let L = []; try { L = await tx('readonly', s => s.getAll()); } catch (e) { } const box = $('list'); box.replaceChildren(); if (!L.length) { const p = document.createElement('p'); p.style.gridColumn = '1/-1'; p.textContent = '아직 보관한 옷이 없습니다. 3D > 저장에서 옷장에 넣을 수 있습니다.'; box.append(p); }
     L.sort((a, b) => b.id - a.id).forEach(o => { const d = document.createElement('div'), im = new Image(), n = document.createElement('input'), r = document.createElement('div'), a = document.createElement('button'), x = document.createElement('button'); im.src = o.thumb; im.alt = o.name; n.value = o.name; n.setAttribute('aria-label', '이름'); n.onchange = () => { o.name = n.value; tx('readwrite', s => s.put(o)).catch(() => toast('이름을 저장하지 못했습니다.')); }; r.className = 'row'; r.style.border = 0; a.textContent = '입히기'; x.textContent = '삭제'; a.onclick = async () => { $('dC').close(); busy('옷을 꺼내는 중'); try { await unpack(o); } catch (e) { toast('이 옷을 열지 못했습니다.'); } finally { busy(); } }; x.onclick = async () => { if (x.dataset.y) { await tx('readwrite', s => s.delete(o.id)); closet(); } else { x.dataset.y = 1; x.textContent = '정말 삭제'; } }; r.append(a, x); d.append(im, n, r); box.append(d); });
   }
   on('closet', 'click', () => { closet(); $('dC').showModal(); }); on('info', 'click', () => $('dI').showModal());
@@ -1666,12 +1723,12 @@ precision mediump float; void main(){}`;
     const r = gc.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * d), h = Math.round(r.height * d); if (w && (gc.width !== w || gc.height !== h)) { view.resize(w, h); ref = true; } if (mvc) { const k = (performance.now() - mvc.t0) / 800; camSet(camMix(mvc.a, mvc.b, k)); if (k >= 1) mvc = null; ref = true; } if (ref && w) { view.draw(); putPins(); ref = false; }
   }
   const ro = new ResizeObserver(() => { ref = true; edraw(); ddraw(); }); ro.observe($('stage'));
-  window.__app = { st, go, get sim() { return sim; }, get view() { return view; }, makeSide, setSide, setType, sample };
+  window.__app = { understand, applyText, st, go, get sim() { return sim; }, get view() { return view; }, makeSide, setSide, setType, sample };
   (async () => {
     busy('스튜디오를 준비하는 중'); await tick();
     try { view = new View(gc); if (lite) view.maxTex = Math.min(2048, view.maxTex); } catch (e) { busy(); $('tag').textContent = '이 브라우저는 3D 화면(WebGL2)을 지원하지 않습니다. iOS 15 이상 사파리에서 열어 주세요.'; return; }
     on(gc, 'webglcontextlost', e => { e.preventDefault(); setLite(true); $('tag').hidden = false; $('tag').textContent = '메모리가 부족해 3D가 멈췄습니다. 옷장에 넣은 뒤 다시 열면 가벼운 모드로 시작합니다.'; });
-    bodyUI(); loadSample(); await go(5); busy(); requestAnimationFrame(loop);
+    bodyUI(); loadSample(); await go(1); busy(); requestAnimationFrame(loop);
   })();
 }
 
